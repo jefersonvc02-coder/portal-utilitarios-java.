@@ -1,0 +1,6 @@
+/* Estilos globais compartilhados. Desenvolver mantendo abordagem mobile-first. */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; background: #f4f6f9; color: #172b4d; }
+.container { width: min(100% - 2rem, 1100px); margin-inline: auto; padding-block: 2rem; }
+nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1rem; }
+nav a { display: block; padding: 1.25rem; background: white; border-radius: .75rem; text-decoration: none; color: inherit; }
