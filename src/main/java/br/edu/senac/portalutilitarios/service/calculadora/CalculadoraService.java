@@ -1,15 +1,44 @@
-package br.edu.senac.portalutilitarios.service.calculadora;
+package br.edu.senac.portalutilitarios.service;
 
 import org.springframework.stereotype.Service;
+import br.edu.senac.portalutilitarios.dto.ResultadoResponse;
 
 @Service
-public class CalculadoraService {
-    /**
-     * GRUPO 2 — CALCULADORA
-     * Responsabilidade: implementar soma, subtração, multiplicação e divisão.
-     * Validar entradas e impedir divisão por zero.
-     *
-     * Método de referência para implementação:
-     * operar(num1, num2, operacao) -> ResultadoResponse
-     */
+public class ImcService {
+    public ResultadoResponse calcular(double peso, double altura) {
+        if (peso <= 0 || altura <= 0) {
+            return new ResultadoResponse(false, "Dados Inválidos", "-", "Peso e altura devem ser maiores que zero.", "danger");
+        }
+        double imc = peso / (altura * altura);
+        String classificacao;
+        String cor;
+
+        if (imc < 18.5) {
+            classificacao = "Abaixo do peso";
+            cor = "info";
+        } else if (imc < 25.0) {
+            classificacao = "Peso normal (Eutrófico)";
+            cor = "success";
+        } else if (imc < 30.0) {
+            classificacao = "Sobrepeso";
+            cor = "warning";
+        } else if (imc < 35.0) {
+            classificacao = "Obesidade Grau I";
+            cor = "danger";
+        } else if (imc < 40.0) {
+            classificacao = "Obesidade Grau II";
+            cor = "danger";
+        } else {
+            classificacao = "Obesidade Grau III (Mórbida)";
+            cor = "dark";
+        }
+
+        String valorFormatado = String.format("%.2f kg/m²", imc);
+        return new ResultadoResponse(true, "Índice de Massa Corporal", valorFormatado, classificacao, cor);
+    }
 }
+
+
+
+    
+
