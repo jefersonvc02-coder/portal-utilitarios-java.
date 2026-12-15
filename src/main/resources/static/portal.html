@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Utilitário</title>
+  
+  <script>
+    (function(){try{var t=localStorage.getItem('portal_utilitario_tema'); if(t==='escuro') document.documentElement.setAttribute('data-tema','escuro');}catch(e){}})();
+  </script>
+  <style>
+    :root { background: #f5f8ff; --azul:#0b57ff; --azul2:#0847d6; --bg:#f5f8ff; --bg2:#eaf1ff; --card:#fff; --texto:#182033; --muted:#5f6f86; --borda:#d9e5ff; --shadow:0 14px 34px rgba(11,87,255,.10); --azul-suave:#eaf1ff; --input:#fff; --ok:#157a4a; --ok-bg:#eefaf3; --danger:#d93025; --danger-bg:#fff1f0; --radius:18px; --trans:180ms ease; }
+    html[data-tema="escuro"] { background:#05070c; --azul:#3a86ff; --azul2:#6aa6ff; --bg:#05070c; --bg2:#0d1422; --card:#0f1726; --texto:#eef4ff; --muted:#9fb0c9; --borda:#24324a; --shadow:0 18px 40px rgba(0,0,0,.45); --azul-suave:#13213a; --input:#0b1220; --ok:#46d38a; --ok-bg:#10281d; --danger:#ff6a5f; --danger-bg:#2a1416; }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--texto);background:radial-gradient(1000px 420px at 50% -10%, var(--bg2), transparent 70%), var(--bg);transition:background var(--trans), color var(--trans)}
+    .led-top,.led-bottom{position:fixed;left:0;right:0;height:4px;z-index:20;pointer-events:none;background:linear-gradient(90deg,transparent 0%, rgba(11,87,255,.15) 15%, rgba(11,87,255,.95) 50%, rgba(11,87,255,.15) 85%, transparent 100%);box-shadow:0 0 10px rgba(11,87,255,.55),0 0 24px rgba(11,87,255,.25)}
+    .led-top{top:0}.led-bottom{bottom:0;transform:scaleY(-1);opacity:.9}
+    html[data-tema="escuro"] .led-top,html[data-tema="escuro"] .led-bottom{background:linear-gradient(90deg,transparent 0%, rgba(58,134,255,.12) 15%, rgba(90,160,255,1) 50%, rgba(58,134,255,.12) 85%, transparent 100%);box-shadow:0 0 12px rgba(58,134,255,.75),0 0 30px rgba(58,134,255,.35)}
+    .container{width:min(1040px, calc(100% - 32px)); margin:0 auto; padding:28px 0 48px}
+    .hero{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+    .marca{display:flex;align-items:center;gap:14px}
+    .logo{width:54px;height:54px;border-radius:16px;background:linear-gradient(180deg,var(--azul),var(--azul2));color:#fff;display:grid;place-items:center;font-size:28px;box-shadow:0 10px 24px rgba(11,87,255,.28);flex:0 0 auto}
+    .marca h1{margin:0;font-size:28px;line-height:1.1;letter-spacing:-.3px}
+    .marca h1 span{color:var(--azul)}
+    .marca p{margin:5px 0 0;color:var(--muted);font-size:14px}
+    .acoes-topo{display:flex;align-items:center;gap:10px;margin-left:auto}
+    .btn-tema{width:46px;height:46px;border-radius:14px;border:1px solid var(--borda);background:var(--card);color:var(--azul);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow);font-size:18px}
+    .btn-sair{height:46px;padding:0 16px;border-radius:14px;border:1px solid var(--borda);background:var(--card);color:var(--muted);display:inline-flex;align-items:center;gap:8px;cursor:pointer;text-decoration:none;font-weight:700;font-size:14px}
+    .btn-sair:hover{color:var(--azul);border-color:#bfd2ff}
+    .menu{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+    .util-card{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:18px 14px;text-align:center;cursor:pointer;box-shadow:0 4px 14px rgba(18,38,77,.04);transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease}
+    .util-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+    .util-card.ativo{border-color:var(--azul);background:linear-gradient(180deg,var(--azul-suave),var(--card))}
+    .util-card .icone{font-size:30px;color:var(--azul);margin-bottom:8px;display:block}
+    .util-card h3{margin:0;font-size:14px;color:var(--texto);line-height:1.3}
+    .painel-wrap{background:var(--card);border:1px solid var(--borda);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px}
+    .util-panel{display:none;animation:fade .25s ease}
+    .util-panel.ativo{display:block}
+    @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    .util-panel h2{margin:0 0 6px;font-size:22px;color:var(--texto);display:flex;align-items:center;gap:10px}
+    .util-panel h2 i{color:var(--azul)}
+    .sub{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.6}
+    .placeholder{border:1px dashed #bfd2ff;background:var(--azul-suave);border-radius:14px;padding:26px 18px;text-align:center;color:var(--muted)}
+    .placeholder .ph-icone{font-size:28px;color:var(--azul);display:block;margin-bottom:8px}
+    .placeholder strong{display:block;color:var(--texto);margin-bottom:4px}
+    .rodape{margin-top:18px;text-align:center;color:var(--muted);font-size:12px}
+
+    .grid-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .grid-form .span-2{grid-column:span 2}
+    .campo{margin-bottom:4px}
+    .campo label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--texto)}
+    .campo input,.campo select{width:100%;min-height:48px;padding:12px 14px;border-radius:12px;border:1px solid #ccdaee;background:var(--input);color:var(--texto);font-size:14px;outline:none;transition:border-color var(--trans), box-shadow var(--trans), background var(--trans)}
+    .campo input::placeholder{color:#8a98ad}
+    .campo input:focus,.campo select:focus{border-color:var(--azul);box-shadow:0 0 0 4px rgba(11,87,255,.10)}
+    .btn-primario{width:100%;min-height:48px;border:0;border-radius:12px;padding:12px 16px;background:linear-gradient(180deg,var(--azul),var(--azul2));color:#fff;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 10px 22px rgba(11,87,255,.22)}
+    .btn-primario:hover{filter:brightness(1.03)}
+    .resultado{margin-top:18px;border:1px solid var(--borda);border-radius:14px;background:linear-gradient(180deg,var(--azul-suave),var(--card));padding:18px;display:none}
+    .resultado.mostrar{display:block}
+    .resultado-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+    .resultado-titulo{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+    .badge-res{display:inline-block;padding:6px 10px;border-radius:999px;background:#dbeafe;color:#1e5fd6;font-size:12px;font-weight:800}
+    .badge-res.ok{background:#d9f5e5;color:#157a4a}
+    .badge-res.warn{background:#fff3cd;color:#a86a00}
+    .badge-res.danger{background:#fde2e1;color:#d93025}
+    .resultado-valor{font-size:28px;font-weight:900;color:var(--texto);margin:6px 0 4px;line-height:1.2}
+    .resultado-detalhes{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+    @media (max-width:640px){.grid-form{grid-template-columns:1fr}.grid-form .span-2{grid-column:span 1}}
+    @media (max-width:860px){.menu{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:520px){.marca h1{font-size:24px}.painel-wrap{padding:20px}.menu{gap:10px}.util-card{padding:14px 10px}}
+  </style>
+</head>
+<body>
+  <div class="led-top" aria-hidden="true"></div>
+  <div class="led-bottom" aria-hidden="true"></div>
+
+  <div class="container">
+    <header class="hero">
+      <div class="marca">
+        <div class="logo" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M.5 6a.5.5 0 0 0-.488.608l1.652 7.434A2.5 2.5 0 0 0 4.104 16h5.792a2.5 2.5 0 0 0 2.44-1.958l.131-.59a3 3 0 0 0 1.3-5.854l.221-.99A.5.5 0 0 0 13.5 6H.5ZM13 12.5a2 2 0 0 1-.316-.025l.867-3.898A2.001 2.001 0 0 1 13 12.5Z"/><path d="m4.4.8-.003.004-.014.019a4.167 4.167 0 0 0-.204.31 2.327 2.327 0 0 0-.141.267c-.026.06-.034.092-.037.103v.004a.593.593 0 0 0 .091.248c.075.133.178.272.308.445l.01.012c.118.158.26.347.37.543.112.2.22.455.22.745 0 .188-.065.368-.119.494a3.31 3.31 0 0 1-.202.388 5.444 5.444 0 0 1-.253.382l-.018.025-.005.008-.002.002A.5.5 0 0 1 3.6 4.2l.003-.004.014-.019a4.149 4.149 0 0 0 .204-.31 2.06 2.06 0 0 0 .141-.267c.026-.06.034-.092.037-.103a.593.593 0 0 0-.09-.252A4.334 4.334 0 0 0 3.6 2.8l-.01-.012a5.099 5.099 0 0 1-.37-.543A1.53 1.53 0 0 1 3 1.5c0-.188.065-.368.119-.494.059-.138.134-.274.202-.388a5.446 5.446 0 0 1 .253-.382l.025-.035A.5.5 0 0 1 4.4.8Zm3 0-.003.004-.014.019a4.167 4.167 0 0 0-.204.31 2.327 2.327 0 0 0-.141.267c-.026.06-.034.092-.037.103v.004a.593.593 0 0 0 .091.248c.075.133.178.272.308.445l.01.012c.118.158.26.347.37.543.112.2.22.455.22.745 0 .188-.065.368-.119.494a3.31 3.31 0 0 1-.202.388 5.444 5.444 0 0 1-.253.382l-.018.025-.005.008-.002.002A.5.5 0 0 1 6.6 4.2l.003-.004.014-.019a4.149 4.149 0 0 0 .204-.31 2.06 2.06 0 0 0 .141-.267c.026-.06.034-.092.037-.103a.593.593 0 0 0-.09-.252A4.334 4.334 0 0 0 6.6 2.8l-.01-.012a5.099 5.099 0 0 1-.37-.543A1.53 1.53 0 0 1 6 1.5c0-.188.065-.368.119-.494.059-.138.134-.274.202-.388a5.446 5.446 0 0 1 .253-.382l.025-.035A.5.5 0 0 1 7.4.8Zm3 0-.003.004-.014.019a4.077 4.077 0 0 0-.204.31 2.337 2.337 0 0 0-.141.267c-.026.06-.034.092-.037.103v.004a.593.593 0 0 0 .091.248c.075.133.178.272.308.445l.01.012c.118.158.26.347.37.543.112.2.22.455.22.745 0 .188-.065.368-.119.494a3.198 3.198 0 0 1-.202.388 5.385 5.385 0 0 1-.252.382l-.019.025-.005.008-.002.002A.5.5 0 0 1 9.6 4.2l.003-.004.014-.019a4.149 4.149 0 0 0 .204-.31 2.06 2.06 0 0 0 .141-.267c.026-.06.034-.092.037-.103a.593.593 0 0 0-.09-.252A4.334 4.334 0 0 0 9.6 2.8l-.01-.012a5.099 5.099 0 0 1-.37-.543A1.53 1.53 0 0 1 9 1.5c0-.188.065-.368.119-.494.059-.138.134-.274.202-.388a5.446 5.446 0 0 1 .253-.382l.025-.035A.5.5 0 0 1 10.4.8Z"/></svg></div>
+        <div>
+          <h1>PORTAL <span>UTILITÁRIO</span></h1>
+          <p>Escolha um utilitário e comece a usar.</p>
+        </div>
+      </div>
+      <div class="acoes-topo">
+        <button type="button" class="btn-tema" id="btnTema" aria-label="Alternar tema" title="Alternar tema">
+          <span id="iconeTema" style="font-size:18px;line-height:1">☀</span>
+        </button>
+        <a class="btn-sair" href="index.html"><span>←</span> Sair</a>
+      </div>
+    </header>
+
+    <section class="menu" aria-label="Utilitários">
+      <div class="util-card ativo" onclick="selecionar('imc', this)" role="button" tabindex="0">
+        <span class="icone"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" viewBox="0 0 16 16"><path d="m8 2.748-.717-.737C5.6.281 2.514.878 1.4 3.053.918 3.995.78 5.323 1.508 7H.43c-2.128-5.697 4.165-8.83 7.394-5.857q.09.083.176.171a3 3 0 0 1 .176-.17c3.23-2.974 9.522.159 7.394 5.856h-1.078c.728-1.677.59-3.005.108-3.947C13.486.878 10.4.28 8.717 2.01zM2.212 10h1.315C4.593 11.183 6.05 12.458 8 13.795c1.949-1.337 3.407-2.612 4.473-3.795h1.315c-1.265 1.566-3.14 3.25-5.788 5-2.648-1.75-4.523-3.434-5.788-5"/><path d="M10.464 3.314a.5.5 0 0 0-.945.049L7.921 8.956 6.464 5.314a.5.5 0 0 0-.88-.091L3.732 8H.5a.5.5 0 0 0 0 1H4a.5.5 0 0 0 .416-.223l1.473-2.209 1.647 4.118a.5.5 0 0 0 .945-.049l1.598-5.593 1.457 3.642A.5.5 0 0 0 12 9h3.5a.5.5 0 0 0 0-1h-3.162z"/></svg></span>
+        <h3>Cálculo de IMC</h3>
+      </div>
+      <div class="util-card" onclick="selecionar('calc', this)" role="button" tabindex="0">
+        <span class="icone"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" viewBox="0 0 16 16"><path d="M12 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM4 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/><path d="M4 2.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-7a.5.5 0 0 1-.5-.5zm0 4a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5z"/></svg></span>
+        <h3>Calculadora Básica</h3>
+      </div>
+      <div class="util-card" onclick="selecionar('temp', this)" role="button" tabindex="0">
+        <span class="icone"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" viewBox="0 0 16 16"><path d="M9.5 12.5a1.5 1.5 0 1 1-2-1.415V6.5a.5.5 0 0 1 1 0v4.585a1.5 1.5 0 0 1 1 1.415"/><path d="M5.5 2.5a2.5 2.5 0 0 1 5 0v7.55a3.5 3.5 0 1 1-5 0zM8 1a1.5 1.5 0 0 0-1.5 1.5v7.987l-.167.15a2.5 2.5 0 1 0 3.333 0l-.166-.15V2.5A1.5 1.5 0 0 0 8 1"/></svg></span>
+        <h3>Temperaturas</h3>
+      </div>
+      <div class="util-card" onclick="selecionar('signos', this)" role="button" tabindex="0">
+        <span class="icone"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" viewBox="0 0 16 16"><path d="M7.657 6.247c.11-.33.576-.33.686 0l.645 1.937a2.89 2.89 0 0 0 1.829 1.828l1.936.645c.33.11.33.576 0 .686l-1.937.645a2.89 2.89 0 0 0-1.828 1.829l-.645 1.936a.361.361 0 0 1-.686 0l-.645-1.937a2.89 2.89 0 0 0-1.828-1.828l-1.937-.645a.361.361 0 0 1 0-.686l1.937-.645a2.89 2.89 0 0 0 1.828-1.828zM3.794 1.148a.217.217 0 0 1 .412 0l.387 1.162c.173.518.579.924 1.097 1.097l1.162.387a.217.217 0 0 1 0 .412l-1.162.387A1.73 1.73 0 0 0 4.593 5.69l-.387 1.162a.217.217 0 0 1-.412 0L3.407 5.69A1.73 1.73 0 0 0 2.31 4.593l-1.162-.387a.217.217 0 0 1 0-.412l1.162-.387A1.73 1.73 0 0 0 3.407 2.31zM10.863.099a.145.145 0 0 1 .274 0l.258.774c.115.346.386.617.732.732l.774.258a.145.145 0 0 1 0 .274l-.774.258a1.16 1.16 0 0 0-.732.732l-.258.774a.145.145 0 0 1-.274 0l-.258-.774a1.16 1.16 0 0 0-.732-.732L9.1 2.137a.145.145 0 0 1 0-.274l.774-.258c.346-.115.617-.386.732-.732z"/></svg></span>
+        <h3>Signos &amp; Horóscopo</h3>
+      </div>
+      <div class="util-card" onclick="selecionar('conta', this)" role="button" tabindex="0">
+        <span class="icone"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" viewBox="0 0 16 16"><path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/><path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"/></svg></span>
+        <h3>Minha Conta</h3>
+      </div>
+    </section>
+
+    <main class="painel-wrap">
+      <section id="panel-imc" class="util-panel ativo">
+        <h2><span style="color:var(--azul);display:inline-flex"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" viewBox="0 0 16 16"><path d="m8 2.748-.717-.737C5.6.281 2.514.878 1.4 3.053.918 3.995.78 5.323 1.508 7H.43c-2.128-5.697 4.165-8.83 7.394-5.857q.09.083.176.171a3 3 0 0 1 .176-.17c3.23-2.974 9.522.159 7.394 5.856h-1.078c.728-1.677.59-3.005.108-3.947C13.486.878 10.4.28 8.717 2.01zM2.212 10h1.315C4.593 11.183 6.05 12.458 8 13.795c1.949-1.337 3.407-2.612 4.473-3.795h1.315c-1.265 1.566-3.14 3.25-5.788 5-2.648-1.75-4.523-3.434-5.788-5"/><path d="M10.464 3.314a.5.5 0 0 0-.945.049L7.921 8.956 6.464 5.314a.5.5 0 0 0-.88-.091L3.732 8H.5a.5.5 0 0 0 0 1H4a.5.5 0 0 0 .416-.223l1.473-2.209 1.647 4.118a.5.5 0 0 0 .945-.049l1.598-5.593 1.457 3.642A.5.5 0 0 0 12 9h3.5a.5.5 0 0 0 0-1h-3.162z"/></svg></span> Cálculo de IMC</h2>
+        <p class="sub">Descubra como está o seu índice corporal de forma rápida.</p>
+        <form id="formImc" class="grid-form cols-2">
+          <div class="campo"><label for="imcPeso">Peso (kg)</label><input type="number" step="0.1" id="imcPeso" placeholder="Ex: 72.5" required></div>
+          <div class="campo"><label for="imcAltura">Altura (m)</label><input type="number" step="0.01" id="imcAltura" placeholder="Ex: 1.75" required></div>
+          <div class="span-2"><button type="submit" class="btn-primario">Calcular IMC</button></div>
+        </form>
+        <div class="resultado" id="resImc">
+          <div class="resultado-topo"><span class="resultado-titulo">Resultado</span><span class="badge-res" id="imcBadge">IMC</span></div>
+          <div class="resultado-valor" id="imcValor">-</div>
+          <p class="resultado-detalhes" id="imcDetalhe"></p>
+        </div>
+      </section>
+
+      <section id="panel-calc" class="util-panel">
+        <h2><span style="color:var(--azul);display:inline-flex"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" viewBox="0 0 16 16"><path d="M12 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM4 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/><path d="M4 2.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-7a.5.5 0 0 1-.5-.5zm0 4a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5z"/></svg></span> Calculadora Básica</h2>
+        <p class="sub">Faça contas do dia a dia com praticidade.</p>
+        <form id="formCalc" class="grid-form cols-2">
+          <div class="campo"><label for="calcN1">Primeiro número</label><input type="number" step="any" id="calcN1" placeholder="0" required></div>
+          <div class="campo"><label for="calcN2">Segundo número</label><input type="number" step="any" id="calcN2" placeholder="0" required></div>
+          <div class="campo span-2"><label for="calcOp">Operação</label>
+            <select id="calcOp"><option value="soma">Somar (+)</option><option value="subtracao">Subtrair (-)</option><option value="multiplicacao">Multiplicar (×)</option><option value="divisao">Dividir (÷)</option></select>
+          </div>
+          <div class="span-2"><button type="submit" class="btn-primario">Calcular</button></div>
+        </form>
+        <div class="resultado" id="resCalc">
+          <div class="resultado-topo"><span class="resultado-titulo">Resultado</span><span class="badge-res" id="calcBadge">Calculadora</span></div>
+          <div class="resultado-valor" id="calcValor">-</div>
+          <p class="resultado-detalhes" id="calcDetalhe"></p>
+        </div>
+      </section>
+
+      <section id="panel-temp" class="util-panel">
+        <h2><span style="color:var(--azul);display:inline-flex"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" viewBox="0 0 16 16"><path d="M9.5 12.5a1.5 1.5 0 1 1-2-1.415V6.5a.5.5 0 0 1 1 0v4.585a1.5 1.5 0 0 1 1 1.415"/><path d="M5.5 2.5a2.5 2.5 0 0 1 5 0v7.55a3.5 3.5 0 1 1-5 0zM8 1a1.5 1.5 0 0 0-1.5 1.5v7.987l-.167.15a2.5 2.5 0 1 0 3.333 0l-.166-.15V2.5A1.5 1.5 0 0 0 8 1"/></svg></span> Temperaturas</h2>
+        <p class="sub">Converta temperaturas entre Celsius, Fahrenheit e Kelvin.</p>
+        <form id="formTemp" class="grid-form cols-2">
+          <div class="campo span-2"><label for="tempValor">Valor</label><input type="number" step="any" id="tempValor" placeholder="Ex: 30" required></div>
+          <div class="campo"><label for="tempOrigem">De</label><select id="tempOrigem"><option value="C">Celsius (°C)</option><option value="F">Fahrenheit (°F)</option><option value="K">Kelvin (K)</option></select></div>
+          <div class="campo"><label for="tempDestino">Para</label><select id="tempDestino"><option value="F">Fahrenheit (°F)</option><option value="C">Celsius (°C)</option><option value="K">Kelvin (K)</option></select></div>
+          <div class="span-2"><button type="submit" class="btn-primario">Converter</button></div>
+        </form>
+        <div class="resultado" id="resTemp">
+          <div class="resultado-topo"><span class="resultado-titulo">Resultado</span><span class="badge-res" id="tempBadge">Temperatura</span></div>
+          <div class="resultado-valor" id="tempValorRes">-</div>
+          <p class="resultado-detalhes" id="tempDetalhe"></p>
+        </div>
+      </section>
+
+      <section id="panel-signos" class="util-panel">
+        <h2><span style="color:var(--azul);display:inline-flex"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" viewBox="0 0 16 16"><path d="M7.657 6.247c.11-.33.576-.33.686 0l.645 1.937a2.89 2.89 0 0 0 1.829 1.828l1.936.645c.33.11.33.576 0 .686l-1.937.645a2.89 2.89 0 0 0-1.828 1.829l-.645 1.936a.361.361 0 0 1-.686 0l-.645-1.937a2.89 2.89 0 0 0-1.828-1.828l-1.937-.645a.361.361 0 0 1 0-.686l1.937-.645a2.89 2.89 0 0 0 1.828-1.828zM3.794 1.148a.217.217 0 0 1 .412 0l.387 1.162c.173.518.579.924 1.097 1.097l1.162.387a.217.217 0 0 1 0 .412l-1.162.387A1.73 1.73 0 0 0 4.593 5.69l-.387 1.162a.217.217 0 0 1-.412 0L3.407 5.69A1.73 1.73 0 0 0 2.31 4.593l-1.162-.387a.217.217 0 0 1 0-.412l1.162-.387A1.73 1.73 0 0 0 3.407 2.31zM10.863.099a.145.145 0 0 1 .274 0l.258.774c.115.346.386.617.732.732l.774.258a.145.145 0 0 1 0 .274l-.774.258a1.16 1.16 0 0 0-.732.732l-.258.774a.145.145 0 0 1-.274 0l-.258-.774a1.16 1.16 0 0 0-.732-.732L9.1 2.137a.145.145 0 0 1 0-.274l.774-.258c.346-.115.617-.386.732-.732z"/></svg></span> Signos &amp; Horóscopo</h2>
+        <p class="sub">Consulte seu signo a partir da sua data de nascimento.</p>
+        <form id="formSignos" class="grid-form cols-2">
+          <div class="campo span-2"><label for="signoData">Data de nascimento</label><input type="date" id="signoData" required></div>
+          <div class="span-2"><button type="submit" class="btn-primario">Consultar signo</button></div>
+        </form>
+        <div class="resultado" id="resSignos">
+          <div class="resultado-topo"><span class="resultado-titulo">Seu signo</span><span class="badge-res" id="signoBadge">Signo</span></div>
+          <div class="resultado-valor" id="signoValor">-</div>
+          <p class="resultado-detalhes" id="signoDetalhe"></p>
+        </div>
+      </section>
+    
+      <section id="panel-conta" class="util-panel">
+        <h2><span style="color:var(--azul);display:inline-flex"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" viewBox="0 0 16 16"><path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/><path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"/></svg></span> Minha Conta</h2>
+        <p class="sub">Cuide da sua conta por aqui. Você pode consultar, atualizar seus dados ou excluir sua conta quando quiser.</p>
+
+        <div class="grid-form cols-2">
+          <div class="campo span-2">
+            <label for="contaEmail">E-mail</label>
+            <div style="display:flex;gap:8px;align-items:stretch">
+              <input type="text" id="contaEmail" placeholder="seuemail" style="flex:1">
+              <div style="min-width:120px;display:flex;align-items:center;justify-content:center;padding:0 12px;border-radius:12px;border:1px solid #ccdaee;background:var(--azul-suave);color:var(--muted);font-weight:700">@portal.com</div>
+            </div>
+          </div>
+          <div class="campo span-2">
+            <label for="contaSenha">DIGITE sua senha para consultar</label>
+            <input type="password" id="contaSenha" placeholder="Digite sua senha" maxlength="12">
+            <div style="margin-top:8px;font-size:13px;color:var(--muted)">Esqueceu sua senha? <button type="button" id="btnEsqueciConta" style="background:none;border:0;color:var(--azul);font-weight:700;cursor:pointer;padding:0;font:inherit">Esqueci minha senha</button></div>
+          </div>
+
+          <div id="boxRecConta" style="display:none" class="span-2">
+            <div class="resultado mostrar" style="display:block;margin:0 0 8px 0">
+              <p class="sub" style="margin:0 0 10px"><strong>Recuperar senha</strong></p>
+              <div class="grid-form cols-2">
+                <div class="campo span-2"><label for="recContaNova">Nova senha</label><input type="password" id="recContaNova" placeholder="Nova senha" maxlength="12"></div>
+                <div class="campo span-2"><label for="recContaNova2">Confirmar nova senha</label><input type="password" id="recContaNova2" placeholder="Repita a nova senha" maxlength="12"></div>
+                <div class="span-2"><button type="button" class="btn-primario" id="btnSalvarRecConta">Salvar nova senha</button></div>
+              </div>
+              <p class="resultado-detalhes" id="recContaMsg" style="margin-top:10px"></p>
+            </div>
+          </div>
+          <div class="span-2"><button type="button" class="btn-primario" id="btnConsultarConta">Consultar conta</button></div>
+        </div>
+
+        <div class="resultado" id="resConta">
+          <div class="resultado-topo"><span class="resultado-titulo">Dados da conta</span></div>
+          <p class="resultado-detalhes" id="contaDados"></p>
+        </div>
+
+        <hr style="border:0;border-top:1px solid var(--borda);margin:18px 0">
+
+        <p class="sub" style="margin-bottom:10px"><strong>Atualizar seus dados</strong></p>
+        <div class="grid-form cols-2">
+          <div class="campo span-2">
+            <label for="contaNovoEmail">Novo e-mail (opcional)</label>
+            <div style="display:flex;gap:8px;align-items:stretch">
+              <input type="text" id="contaNovoEmail" placeholder="novonome" style="flex:1">
+              <div style="min-width:120px;display:flex;align-items:center;justify-content:center;padding:0 12px;border-radius:12px;border:1px solid #ccdaee;background:var(--azul-suave);color:var(--muted);font-weight:700">@portal.com</div>
+            </div>
+          </div>
+          <div class="campo span-2"><label for="contaNovoTelefone">Novo telefone (opcional)</label><input type="text" id="contaNovoTelefone" placeholder="(11) 99999-9999"></div>
+          <div class="campo"><label for="contaNovaSenha">Nova senha (opcional)</label><input type="password" id="contaNovaSenha" placeholder="Até 12 caracteres" maxlength="12"></div>
+          <div class="campo"><label for="contaNovaSenha2">Confirmar nova senha</label><input type="password" id="contaNovaSenha2" placeholder="Repita a nova senha" maxlength="12"></div>
+          <div class="span-2"><button type="button" class="btn-primario" id="btnAtualizarConta">Salvar alterações</button></div>
+        </div>
+
+        <hr style="border:0;border-top:1px solid var(--borda);margin:18px 0">
+        <p class="sub" style="margin-bottom:10px"><strong>Excluir conta</strong></p>
+        <div class="grid-form cols-2">
+          <div class="span-2"><button type="button" class="btn-primario" id="btnExcluirConta" style="background:linear-gradient(180deg,#e04a4a,#c73a3a);box-shadow:0 10px 22px rgba(224,74,74,.20)">Excluir minha conta</button></div>
+        </div>
+        <p class="resultado-detalhes" id="contaMsg" style="margin-top:12px"></p>
+      </section>
+    </main>
+
+  </div>
+
+    <script>
+    const CHAVE_TEMA = 'portal_utilitario_tema';
+    function aplicarTema(tema) {
+      const t = tema === 'escuro' ? 'escuro' : 'claro';
+      document.documentElement.setAttribute('data-tema', t);
+      localStorage.setItem(CHAVE_TEMA, t);
+      const ic = document.getElementById('iconeTema');
+      if (ic) { ic.textContent = t === 'escuro' ? '☾' : '☀'; }
+    }
+    aplicarTema(localStorage.getItem(CHAVE_TEMA) || 'claro');
+    document.getElementById('btnTema').addEventListener('click', () => {
+      const atual = document.documentElement.getAttribute('data-tema') || 'claro';
+      aplicarTema(atual === 'escuro' ? 'claro' : 'escuro');
+    });
+
+    function selecionar(id, card) {
+      document.querySelectorAll('.util-card').forEach(c => c.classList.remove('ativo'));
+      card.classList.add('ativo');
+      document.querySelectorAll('.util-panel').forEach(p => p.classList.remove('ativo'));
+      document.getElementById('panel-' + id).classList.add('ativo');
+    }
+    function mostrarResultado(id, show) { document.getElementById(id).classList.toggle('mostrar', !!show); }
+    function badgeClasse(corBadge) {
+      if (corBadge === 'success' || corBadge === 'ok') return 'badge-res ok';
+      if (corBadge === 'warning') return 'badge-res warn';
+      if (corBadge === 'danger') return 'badge-res danger';
+      return 'badge-res';
+    }
+    async function postApi(endpoint, body) {
+      const r = await fetch(endpoint, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+      return await r.json();
+    }
+
+    document.getElementById('formImc').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const peso = parseFloat(document.getElementById('imcPeso').value);
+      const altura = parseFloat(document.getElementById('imcAltura').value);
+      const badge = document.getElementById('imcBadge');
+      const valor = document.getElementById('imcValor');
+      const detalhe = document.getElementById('imcDetalhe');
+      try {
+        const d = await postApi('/api/imc/calcular', { peso, altura });
+        valor.textContent = d.valorPrincipal || '-';
+        detalhe.textContent = d.detalhes || '';
+        badge.textContent = d.sucesso ? '' : 'Atenção';
+        badge.style.display = d.sucesso ? 'none' : 'inline-block';
+        badge.className = badgeClasse(d.corBadge);
+        if (d.sucesso) {
+          const emailLogado = localStorage.getItem('portal_usuario_email') || '';
+          if (emailLogado) fetch('/api/auth/conta/salvar-imc', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email: emailLogado, valor: d.valorPrincipal || '', detalhe: d.detalhes || '', peso: peso, altura: altura})}).catch(()=>{});
+        }
+      } catch (err) {
+        valor.textContent = '-'; detalhe.textContent = 'Erro ao conectar com o servidor Java.';
+        badge.textContent = 'Erro'; badge.className = 'badge-res danger';
+      }
+      mostrarResultado('resImc', true);
+    });
+
+    document.getElementById('formCalc').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const numero1 = parseFloat(document.getElementById('calcN1').value);
+      const numero2 = parseFloat(document.getElementById('calcN2').value);
+      const mapa = { soma:'somar', subtracao:'subtrair', multiplicacao:'multiplicar', divisao:'dividir' };
+      const operacao = mapa[document.getElementById('calcOp').value] || document.getElementById('calcOp').value;
+      const badge = document.getElementById('calcBadge');
+      const valor = document.getElementById('calcValor');
+      const detalhe = document.getElementById('calcDetalhe');
+      try {
+        const d = await postApi('/api/calculadora/operar', { numero1, numero2, operacao });
+        valor.textContent = d.valorPrincipal || '-';
+        detalhe.textContent = d.detalhes || '';
+        badge.textContent = d.sucesso ? '' : 'Atenção';
+        badge.style.display = d.sucesso ? 'none' : 'inline-block';
+        badge.className = badgeClasse(d.corBadge);
+      } catch (err) {
+        valor.textContent = '-'; detalhe.textContent = 'Erro ao conectar com o servidor Java.';
+        badge.textContent = 'Erro'; badge.className = 'badge-res danger';
+      }
+      mostrarResultado('resCalc', true);
+    });
+
+    async function postApiSeguro(endpoint, body) {
+      const r = await fetch(endpoint, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok && !d.valorPrincipal) return { _erroHttp: r.status, ...d };
+      return d;
+    }
+
+    document.getElementById('formTemp').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const valor = parseFloat(document.getElementById('tempValor').value);
+      const origem = document.getElementById('tempOrigem').value;
+      const destino = document.getElementById('tempDestino').value;
+      const badge = document.getElementById('tempBadge');
+      const valorEl = document.getElementById('tempValorRes');
+      const detalhe = document.getElementById('tempDetalhe');
+      try {
+        const d = await postApiSeguro('/api/temperatura/converter', { valor, origem, destino });
+        if (d._erroHttp) {
+          valorEl.textContent = '-';
+          detalhe.textContent = 'API de Temperatura ainda não integrada no backend (aguardando implementação do grupo).';
+          badge.textContent = ''; badge.className = 'badge-res warn'; badge.style.display='none';
+        } else {
+          valorEl.textContent = d.valorPrincipal || '-';
+          detalhe.textContent = d.detalhes || '';
+          badge.textContent = d.sucesso ? '' : 'Atenção';
+        badge.style.display = d.sucesso ? 'none' : 'inline-block';
+          badge.className = badgeClasse(d.corBadge);
+        }
+      } catch (err) {
+        valorEl.textContent = '-'; detalhe.textContent = 'Erro ao conectar com o servidor Java.';
+        badge.textContent = 'Erro'; badge.className = 'badge-res danger';
+      }
+      mostrarResultado('resTemp', true);
+    });
+
+    document.getElementById('formSignos').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const nascimento = document.getElementById('signoData').value;
+      const valor = document.getElementById('signoValor');
+      const detalhe = document.getElementById('signoDetalhe');
+      const badge = document.getElementById('signoBadge');
+      try {
+        const d = await postApiSeguro('/api/signos/consultar', { nascimento });
+        if (d._erroHttp) {
+          valor.textContent = '-';
+          detalhe.textContent = 'API de Signos ainda não integrada no backend (aguardando implementação do grupo).';
+          badge.textContent = ''; badge.className = 'badge-res warn'; badge.style.display='none';
+        } else {
+          valor.textContent = d.valorPrincipal || '-';
+          detalhe.textContent = d.detalhes || '';
+          badge.textContent = d.sucesso ? '' : 'Atenção';
+          badge.style.display = d.sucesso ? 'none' : 'inline-block';
+          badge.className = badgeClasse(d.corBadge);
+          if (d.sucesso) {
+            const emailLogado = localStorage.getItem('portal_usuario_email') || '';
+            if (emailLogado) fetch('/api/auth/conta/salvar-signo', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email: emailLogado, valor: d.valorPrincipal || '', nascimento: nascimento})}).catch(()=>{});
+          }
+        }
+      } catch (err) {
+        valor.textContent = '-'; detalhe.textContent = 'Erro ao conectar com o servidor Java.';
+        badge.textContent = 'Erro'; badge.className = 'badge-res danger';
+      }
+      mostrarResultado('resSignos', true);
+    });
+
+    // Minha conta (CRUD)
+    const emailSalvo = localStorage.getItem('portal_usuario_email') || '';
+    if (emailSalvo && document.getElementById('contaEmail')) document.getElementById('contaEmail').value = emailSalvo.replace(/@portal\.com$/i,'');
+
+    function formatarTelefone(v){
+      const d = (v||'').replace(/\D/g,'').slice(0,11);
+      if (d.length <= 2) return d ? '('+d : '';
+      if (d.length <= 6) return '('+d.slice(0,2)+') '+d.slice(2);
+      if (d.length <= 10) return '('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6);
+      return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7);
+    }
+    const telConta = document.getElementById('contaNovoTelefone');
+    if (telConta) telConta.addEventListener('input', function(){ this.value = formatarTelefone(this.value); });
+
+    function setContaMsg(txt, ok) {
+      const el = document.getElementById('contaMsg');
+      el.textContent = txt;
+      el.style.color = ok ? '#157a4a' : '#d93025';
+      el.style.fontWeight = '700';
+    }
+
+    document.getElementById('btnConsultarConta').addEventListener('click', async function(){
+      const email = (document.getElementById('contaEmail').value||'').trim();
+      try {
+        const r = await fetch('/api/auth/conta/consultar', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email})});
+        const d = await r.json();
+        if (!d.ok) { setContaMsg(d.erro || 'Conta não encontrada.', false); mostrarResultado('resConta', false); return; }
+        const imc = d.dados.imc || 'Ainda não calculado';
+        const signo = d.dados.signo || 'Ainda não consultado';
+        const peso = d.dados.imcPeso ? (d.dados.imcPeso + ' kg') : '-';
+        const altura = d.dados.imcAltura ? (d.dados.imcAltura + ' m') : '-';
+        const nasc = d.dados.signoNascimento || '-';
+        document.getElementById('contaDados').innerHTML =
+          '<strong>E-mail:</strong> ' + d.dados.email +
+          '<br><strong>Telefone:</strong> ' + d.dados.telefone +
+          '<br><br><strong>IMC</strong>' +
+          '<br>Peso: ' + peso + ' | Altura: ' + altura +
+          '<br>Resultado: ' + imc +
+          '<br><br><strong>Signo</strong>' +
+          '<br>Data de nascimento: ' + nasc +
+          '<br>Resultado: ' + signo;
+        mostrarResultado('resConta', true);
+        setContaMsg('Conta encontrada.', true);
+      } catch(e) { setContaMsg('Erro ao conectar com o servidor Java.', false); }
+    });
+
+    document.getElementById('btnAtualizarConta').addEventListener('click', async function(){
+      const email = (document.getElementById('contaEmail').value||'').trim();
+      const senhaAtual = document.getElementById('contaSenha').value||'';
+      const novoEmail = (document.getElementById('contaNovoEmail').value||'').trim();
+      const novoTelefone = (document.getElementById('contaNovoTelefone').value||'').trim();
+      const novaSenha = document.getElementById('contaNovaSenha').value||'';
+      const novaSenha2 = document.getElementById('contaNovaSenha2').value||'';
+      try {
+        const r = await fetch('/api/auth/conta/atualizar', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email, senhaAtual, novoEmail, novoTelefone, novaSenha, novaSenha2})});
+        const d = await r.json();
+        if (!d.ok) { setContaMsg(d.erro || 'Não foi possível atualizar.', false); return; }
+        setContaMsg(d.mensagem || 'Conta atualizada.', true);
+        if (novoEmail) {
+          const eNorm = novoEmail.includes('@') ? novoEmail.toLowerCase().trim() : (novoEmail.toLowerCase().trim() + '@portal.com');
+          document.getElementById('contaEmail').value = eNorm.replace(/@portal\.com$/i,'');
+          localStorage.setItem('portal_usuario_email', eNorm);
+        }
+        if (novaSenha) document.getElementById('contaSenha').value = novaSenha;
+        document.getElementById('contaNovaSenha').value=''; document.getElementById('contaNovaSenha2').value='';
+        document.getElementById('contaNovoEmail').value='';
+        document.getElementById('contaNovoTelefone').value='';
+      } catch(e) { setContaMsg('Erro ao conectar com o servidor Java.', false); }
+    });
+
+    document.getElementById('btnExcluirConta').addEventListener('click', async function(){
+      const email = (document.getElementById('contaEmail').value||'').trim();
+      const senha = document.getElementById('contaSenha').value||'';
+      if (!confirm('Tem certeza que deseja excluir sua conta?')) return;
+      try {
+        const r = await fetch('/api/auth/conta/excluir', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email, senha})});
+        const d = await r.json();
+        if (!d.ok) { setContaMsg(d.erro || 'Não foi possível excluir.', false); return; }
+        localStorage.removeItem('portal_usuario_email');
+        alert('Conta excluída com sucesso.');
+        window.location.href = 'index.html';
+      } catch(e) { setContaMsg('Erro ao conectar com o servidor Java.', false); }
+    });
+
+    document.getElementById('btnEsqueciConta').addEventListener('click', async function(){
+      const box = document.getElementById('boxRecConta');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+      document.getElementById('recContaMsg').textContent = '';
+    });
+
+    document.getElementById('btnSalvarRecConta').addEventListener('click', async function(){
+      const email = (document.getElementById('contaEmail').value||'').trim();
+      const nova = document.getElementById('recContaNova').value||'';
+      const nova2 = document.getElementById('recContaNova2').value||'';
+      const msg = document.getElementById('recContaMsg');
+      msg.style.fontWeight='700';
+      try {
+        const c = await fetch('/api/auth/recuperar/confirmar', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email})});
+        const dc = await c.json();
+        if (!dc.ok) { msg.style.color='#d93025'; msg.textContent = dc.erro || 'Não foi possível confirmar o e-mail.'; return; }
+        const r = await fetch('/api/auth/recuperar/salvar', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email, senha:nova, senha2:nova2})});
+        const d = await r.json();
+        if (!d.ok) { msg.style.color='#d93025'; msg.textContent = d.erro || 'Não foi possível salvar.'; return; }
+        msg.style.color='#157a4a'; msg.textContent = 'Senha alterada com sucesso.';
+        document.getElementById('contaSenha').value = nova;
+        document.getElementById('recContaNova').value=''; document.getElementById('recContaNova2').value='';
+      } catch(e) { msg.style.color='#d93025'; msg.textContent='Erro ao conectar com o servidor Java.'; }
+    });
+  </script>
+</body>
+</html>

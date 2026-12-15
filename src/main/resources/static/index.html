@@ -1,21 +1,947 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-tema="claro">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Portal de Utilitários SENAC</title>
-  <link rel="stylesheet" href="/css/global.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Utilitário</title>
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function(){try{var t=localStorage.getItem('portal_utilitario_tema'); if(t==='escuro') document.documentElement.setAttribute('data-tema','escuro');}catch(e){}})();
+  </script>
+  <style>
+    :root { background: #f5f8ff;
+      --azul: #0b57ff;
+      --azul-forte: #0041d6;
+      --azul-suave: #e7efff;
+      --azul-brilho: #5a96ff;
+      --bg: #f5f8ff;
+      --bg2: #ffffff;
+      --texto: #101828;
+      --muted: #5f6f86;
+      --borda: #c9d8ff;
+      --campo: #ffffff;
+      --erro: #c62828;
+      --ok: #0a7a3f;
+      --sombra: 0 18px 50px rgba(11, 87, 255, 0.10);
+    }
+    html[data-tema="escuro"] { background: #05070c;
+      --azul: #3a86ff;
+      --azul-forte: #0b57ff;
+      --azul-suave: #12234a;
+      --azul-brilho: #7ab0ff;
+      --bg: #05070c;
+      --bg2: #0d121b;
+      --texto: #eef4ff;
+      --muted: #9fb0cc;
+      --borda: #1f3f78;
+      --campo: #0a101a;
+      --erro: #ff6b6b;
+      --ok: #57d38c;
+      --sombra: 0 18px 50px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--texto);
+      background: linear-gradient(180deg, rgba(11,87,255,0.14) 0%, rgba(11,87,255,0.00) 34%), var(--bg);
+      display: flex;
+      justify-content: center;
+      padding: 28px 16px 46px;
+    }
+    .faixa {
+      position: fixed; top: 0; left: 0; right: 0; height: 6px;
+      background: linear-gradient(90deg, #001a66 0%, #0b57ff 35%, #6aa8ff 50%, #0b57ff 65%, #001a66 100%);
+      box-shadow: 0 0 14px rgba(11,87,255,0.35);
+      z-index: 5;
+    }
+    .faixa-bottom {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 8px;
+      background: linear-gradient(90deg, #001a66 0%, #0b57ff 30%, #7ec0ff 50%, #0b57ff 70%, #001a66 100%);
+      opacity: 0.95;
+      box-shadow:
+        0 -4px 14px rgba(90,160,255,0.85),
+        0 -10px 34px rgba(11,87,255,0.60),
+        0 -24px 60px rgba(11,87,255,0.35);
+      z-index: 5;
+    }
+    .wrap { width: min(460px, 100%); }
+    .marca { text-align: center; margin: 10px 0 24px; }
+    .marca-container { width: 100%; }
+    .titulo-marca {
+      margin: 0;
+      font-size: clamp(30px, 6.5vw, 44px);
+      line-height: 1.1;
+      font-weight: 800;
+      color: var(--texto);
+      letter-spacing: 0.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .titulo-marca .nome-azul { color: var(--azul); }
+    .icone-titulo { color: var(--azul); display: inline-flex; align-items: center; }
+    .slogan-sub { margin: 14px auto 0; font-size: 15px; line-height: 1.6; color: var(--muted); font-weight: 400; max-width: 420px; }
+
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--borda);
+      border-radius: 22px;
+      box-shadow: var(--sombra);
+      padding: 24px 22px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--azul-forte), var(--azul-brilho), var(--azul-forte));
+    }
+    .topo-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .topo-card-simples { justify-content: flex-end; margin-bottom: 8px; }
+    .tabs { display: inline-flex; background: var(--bg); border: 1px solid var(--borda); border-radius: 12px; padding: 4px; gap: 4px; }
+    .tab {
+      border: 0; background: transparent; color: var(--muted);
+      padding: 9px 14px; border-radius: 9px; font-size: 14px; font-weight: 700; cursor: pointer;
+      transition: background-color .2s ease, color .2s ease, box-shadow .2s ease;
+    }
+    .tab:hover { color: var(--azul); }
+    .tab.ativa { background: var(--azul); color: #fff; box-shadow: 0 6px 16px rgba(11,87,255,0.25); }
+    .tab.ativa:hover { color: #fff; }
+    .btn-tema {
+      border: 1px solid var(--borda); background: var(--bg); color: var(--muted);
+      width: 40px; height: 40px; border-radius: 10px; font-size: 18px; cursor: pointer;
+      display: grid; place-items: center; flex: 0 0 auto;
+    }
+    .btn-tema:hover { border-color: var(--azul-brilho); color: var(--azul); }
+    .card h2 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.2px; text-align: center; }
+    .sub { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.5; text-align: center; }
+
+    .etapa-linha { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 8px; text-align: center; }
+    .etapa-linha span { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .barras { display: flex; gap: 8px; margin-bottom: 20px; }
+    .barra { flex: 1; height: 5px; background: #dbe5fb; border-radius: 99px; overflow: hidden; }
+    html[data-tema="escuro"] .barra { background: #1a2a48; }
+    .barra .preench {
+      display: block; height: 100%; width: 0%; border-radius: 99px;
+      background: linear-gradient(90deg, var(--azul-forte), var(--azul-brilho));
+      transition: width .25s ease;
+    }
+    .barra.ativa .preench, .barra.concluida .preench { width: 100%; }
+
+    .campo { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 8px; color: var(--texto); text-align: center; }
+    input[type="text"], input[type="password"], input[type="email"], input[type="tel"] {
+      width: 100%; padding: 14px 14px; border-radius: 12px; border: 1px solid var(--borda);
+      background: var(--campo); color: var(--texto); font-size: 15px; outline: none;
+      transition: border-color .15s, box-shadow .15s;
+      text-align: center;
+    }
+    input:focus { border-color: var(--azul); box-shadow: 0 0 0 4px rgba(11,87,255,0.10); }
+    .linha-senha { position: relative; }
+    .linha-senha input { padding-right: 86px; }
+    .email-grupo {
+      display: flex;
+      align-items: stretch;
+      border: 1px solid var(--borda);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--campo);
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .email-grupo:focus-within {
+      border-color: var(--azul);
+      box-shadow: 0 0 0 4px rgba(11,87,255,0.10);
+    }
+    .email-grupo input {
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      min-width: 0;
+      flex: 1;
+    }
+    .sufixo-email {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 14px;
+      background: var(--azul-suave);
+      color: var(--azul);
+      font-weight: 700;
+      font-size: 14px;
+      border-left: 1px solid var(--borda);
+      white-space: nowrap;
+      user-select: none;
+    }
+    .ver-senha {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      border: 0; background: transparent; color: var(--azul); font-weight: 700; font-size: 12px; cursor: pointer; padding: 8px;
+    }
+    .ajuda { margin-top: 8px; font-size: 12px; color: var(--muted); line-height: 1.45; text-align: center; }
+    .msg { min-height: 20px; margin: 4px 0 14px; font-size: 13px; line-height: 1.45; color: var(--erro); text-align: center; }
+    .msg.ok { color: var(--ok); }
+    .acoes { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+    .link {
+      background: none; border: 0; padding: 0; color: var(--azul); font-weight: 700; font-size: 13px;
+      cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+    }
+    .btn-primario {
+      width: 100%; border: 0; border-radius: 12px; padding: 15px 18px;
+      background: linear-gradient(180deg, var(--azul-brilho) 0%, var(--azul) 100%);
+      color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 10px 24px rgba(11,87,255,0.28); transition: transform .06s ease, filter .15s ease;
+    }
+    .btn-primario:hover { filter: brightness(1.03); }
+    .btn-primario:active { transform: translateY(1px); }
+    .rodape-card { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--borda); font-size: 13px; color: var(--muted); text-align: center; }
+    .painel { display: none; }
+    .painel.ativo { display: block; }
+    .chip-email {
+      display: none; margin-bottom: 16px; padding: 10px 12px;
+      background: var(--azul-suave); color: var(--azul); border-radius: 10px; font-size: 13px; font-weight: 700; word-break: break-word;
+      text-align: center;
+    }
+    .chip-email.visivel { display: block; }
+    .voltar { display: block; width: 100%; border: 0; background: none; color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; padding: 0; margin-bottom: 14px; text-align: center; }
+    .voltar:hover { color: var(--azul); }
+
+    /* Barrinha que reage ao digitar (embaixo dos campos) */
+    .campo-barra {
+      height: 4px; background: #dbe5fb; border-radius: 99px; overflow: hidden; margin-top: 8px;
+    }
+    html[data-tema="escuro"] .campo-barra { background: #1a2a48; }
+    .campo-barra-fill {
+      display: block; height: 100%; width: 0%; border-radius: 99px;
+      background: linear-gradient(90deg, var(--azul-forte), var(--azul-brilho));
+      box-shadow: 0 0 10px rgba(11,87,255,0.35);
+      transition: width .18s ease, background .2s ease, box-shadow .2s ease;
+    }
+    .campo-barra-fill.fraca {
+      background: linear-gradient(90deg, #e53935, #ff6b6b);
+      box-shadow: 0 0 10px rgba(229,57,53,0.35);
+    }
+    .campo-barra-fill.media {
+      background: linear-gradient(90deg, #f59e0b, #fbc02d);
+      box-shadow: 0 0 10px rgba(245,158,11,0.35);
+    }
+    .campo-barra-fill.forte {
+      background: linear-gradient(90deg, #16a34a, #4ade80);
+      box-shadow: 0 0 10px rgba(22,163,74,0.35);
+    }
+    .forca-texto {
+      min-height: 16px; margin-top: 6px; font-size: 11px; font-weight: 700; color: var(--muted);
+      letter-spacing: 0.2px; text-align: center;
+    }
+    .forca-texto.fraca { color: #e53935; }
+    .forca-texto.media { color: #d97706; }
+    .forca-texto.forte { color: #16a34a; }
+    html[data-tema="escuro"] .forca-texto.fraca { color: #ff6b6b; }
+    html[data-tema="escuro"] .forca-texto.media { color: #fbbf24; }
+    html[data-tema="escuro"] .forca-texto.forte { color: #4ade80; }
+
+    /* Transição limpa: esmaecer (fade) */
+    .fade-saindo {
+      animation: fadeSaindo .25s ease forwards;
+      will-change: opacity;
+    }
+    @keyframes fadeSaindo {
+      from { opacity: 1; }
+      to   { opacity: 0; }
+    }
+    .fade-entrando {
+      animation: fadeEntrando .35s ease both;
+      will-change: opacity;
+    }
+    @keyframes fadeEntrando {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* Troca Entrar/Criar conta: continuidade lateral (lisa) */
+    .slide-da-direita {
+      animation: slideDaDireita .28s cubic-bezier(.22,1,.36,1) both;
+      will-change: transform, opacity;
+    }
+    .slide-da-esquerda {
+      animation: slideDaEsquerda .28s cubic-bezier(.22,1,.36,1) both;
+      will-change: transform, opacity;
+    }
+    @keyframes slideDaDireita {
+      from { opacity: 0.2; transform: translateX(28px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideDaEsquerda {
+      from { opacity: 0.2; transform: translateX(-28px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .bemvindo-wrap { text-align: center; padding: 16px 4px 8px; }
+    .bemvindo-icone {
+      width: 68px; height: 68px; border-radius: 20px; margin: 0 auto 16px;
+      background: linear-gradient(180deg, var(--azul-brilho), var(--azul-forte));
+      color: #fff; display: grid; place-items: center; font-size: 28px;
+      box-shadow: 0 12px 28px rgba(11,87,255,0.30);
+    }
+    .bemvindo-wrap h2 { font-size: 28px; margin-bottom: 8px; }
+    .bemvindo-wrap .sub { margin-bottom: 22px; }
+    .bemvindo-card {
+      text-align: left; border: 1px solid var(--borda); background: var(--bg);
+      border-radius: 14px; padding: 14px 16px; margin: 0 0 20px;
+    }
+    .bemvindo-card .linha-info { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--borda); font-size: 14px; text-align: left; }
+    .bemvindo-card .linha-info:last-child { border-bottom: 0; padding-bottom: 0; }
+    .bemvindo-card .num {
+      width: 26px; height: 26px; border-radius: 8px; flex: 0 0 auto;
+      background: var(--azul-suave); color: var(--azul);
+      display: grid; place-items: center; font-weight: 800; font-size: 12px;
+      border: 1px solid var(--borda);
+    }
+    .bemvindo-card .linha-texto { display: flex; flex-direction: column; gap: 2px; }
+    .bemvindo-card .v { color: var(--texto); font-weight: 700; }
+    .bemvindo-card .d { color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .btn-sec {
+      width: 100%; border: 1px solid var(--borda); border-radius: 12px; padding: 14px 18px;
+      background: transparent; color: var(--texto); font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .btn-sec:hover { border-color: var(--azul-brilho); color: var(--azul); }
+
+    @media (max-width: 520px) {
+      .card { padding: 22px 16px 18px; }
+      .topo-card { gap: 8px; }
+      .tab { padding: 9px 10px; font-size: 13px; }
+    }
+  </style>
 </head>
 <body>
-  <main class="container">
-    <h1>Portal de Utilitários SENAC</h1>
-    <p>Menu inicial — vincular os quatro módulos nas páginas individuais.</p>
-    <nav aria-label="Utilitários">
-      <a href="/pages/imc/index.html">IMC</a>
-      <a href="/pages/calculadora/index.html">Calculadora</a>
-      <a href="/pages/temperatura/index.html">Temperaturas</a>
-      <a href="/pages/signos/index.html">Signos</a>
-    </nav>
+  <div class="faixa" aria-hidden="true"></div>
+  <div class="faixa-bottom" aria-hidden="true"></div>
+  <main class="wrap">
+    <header class="marca">
+      <div class="container marca-container">
+        <h1 class="titulo-marca">
+          <span class="icone-titulo" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" fill="currentColor" viewBox="0 0 16 16">
+              <path fill-rule="evenodd" d="M.5 6a.5.5 0 0 0-.488.608l1.652 7.434A2.5 2.5 0 0 0 4.104 16h5.792a2.5 2.5 0 0 0 2.44-1.958l.131-.59a3 3 0 0 0 1.3-5.854l.221-.99A.5.5 0 0 0 13.5 6zM13 12.5a2 2 0 0 1-.316-.025l.867-3.898A2.001 2.001 0 0 1 13 12.5"/>
+              <path d="m4.4.8-.003.004-.014.019a4 4 0 0 0-.204.31 2 2 0 0 0-.141.267c-.026.06-.034.092-.037.103v.004a.6.6 0 0 0 .091.248c.075.133.178.272.308.445l.01.012c.118.158.26.347.37.543.112.2.22.455.22.745 0 .188-.065.368-.119.494a3 3 0 0 1-.202.388 5 5 0 0 1-.253.382l-.018.025-.005.008-.002.002A.5.5 0 0 1 3.6 4.2l.003-.004.014-.019a4 4 0 0 0 .204-.31 2 2 0 0 0 .141-.267c.026-.06.034-.092.037-.103a.6.6 0 0 0-.09-.252A4 4 0 0 0 3.6 2.8l-.01-.012a5 5 0 0 1-.37-.543A1.53 1.53 0 0 1 3 1.5c0-.188.065-.368.119-.494.059-.138.134-.274.202-.388a6 6 0 0 1 .253-.382l.025-.035A.5.5 0 0 1 4.4.8m3 0-.003.004-.014.019a4 4 0 0 0-.204.31 2 2 0 0 0-.141.267c-.026.06-.034.092-.037.103v.004a.6.6 0 0 0 .091.248c.075.133.178.272.308.445l.01.012c.118.158.26.347.37.543.112.2.22.455.22.745 0 .188-.065.368-.119.494a3 3 0 0 1-.202.388 5 5 0 0 1-.253.382l-.018.025-.005.008-.002.002A.5.5 0 0 1 6.6 4.2l.003-.004.014-.019a4 4 0 0 0 .204-.31 2 2 0 0 0 .141-.267c.026-.06.034-.092.037-.103a.6.6 0 0 0-.09-.252A4 4 0 0 0 6.6 2.8l-.01-.012a5 5 0 0 1-.37-.543A1.53 1.53 0 0 1 6 1.5c0-.188.065-.368.119-.494.059-.138.134-.274.202-.388a6 6 0 0 1 .253-.382l.025-.035A.5.5 0 0 1 7.4.8m3 0-.003.004-.014.019a4 4 0 0 0-.204.31 2 2 0 0 0-.141.267c-.026.06-.034.092-.037.103v.004a.6.6 0 0 0 .091.248c.075.133.178.272.308.445l.01.012c.118.158.26.347.37.543.112.2.22.455.22.745 0 .188-.065.368-.119.494a3 3 0 0 1-.202.388 5 5 0 0 1-.252.382l-.019.025-.005.008-.002.002A.5.5 0 0 1 9.6 4.2l.003-.004.014-.019a4 4 0 0 0 .204-.31 2 2 0 0 0 .141-.267c.026-.06.034-.092.037-.103a.6.6 0 0 0-.09-.252A4 4 0 0 0 9.6 2.8l-.01-.012a5 5 0 0 1-.37-.543A1.53 1.53 0 0 1 9 1.5c0-.188.065-.368.119-.494.059-.138.134-.274.202-.388a6 6 0 0 1 .253-.382l.025-.035A.5.5 0 0 1 10.4.8"/>
+            </svg>
+          </span>
+          PORTAL <span class="nome-azul">UTILITÁRIO</span>
+        </h1>
+      </div>
+    </header>
+
+    <section class="card" aria-label="Acesso" id="cardAcesso">
+      <div class="topo-card topo-card-simples">
+        <button type="button" class="btn-tema" id="btnTema" aria-label="Alternar tema" title="Alternar tema">◐</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div class="painel ativo" id="painelLogin" aria-label="Entrar">
+        <h2>Acesse sua conta</h2>
+        <p class="sub">Entre com seu e-mail e senha.</p>
+
+        <div class="etapa-linha">
+          <span id="loginEtapaTxt">Passo 1/2</span>
+          <span id="loginEtapaNum"></span>
+        </div>
+        <div class="barras" aria-hidden="true">
+          <div class="barra ativa" id="loginBar1"><span class="preench"></span></div>
+          <div class="barra" id="loginBar2"><span class="preench"></span></div>
+        </div>
+
+        <div id="loginChip" class="chip-email" aria-live="polite"></div>
+        <button type="button" class="voltar" id="loginVoltar" style="display:none">← Trocar e-mail</button>
+
+        <form id="formLogin" novalidate>
+          <div class="campo" id="grupoEmailLogin">
+            <label for="loginEmail">E-mail</label>
+            <div class="email-grupo">
+              <input id="loginEmail" type="text" autocomplete="username" placeholder="DIGITE seu e-mail" autocapitalize="off" spellcheck="false" inputmode="email">
+              <span class="sufixo-email">@portal.com</span>
+            </div>
+            <div class="campo-barra"><span class="campo-barra-fill" id="bar-loginEmail"></span></div>
+          </div>
+
+          <div class="campo" id="grupoSenhaLogin" style="display:none">
+            <label for="loginSenha">Senha</label>
+            <div class="linha-senha">
+              <input id="loginSenha" type="password" autocomplete="current-password" placeholder="DIGITE sua senha" maxlength="12">
+              <button type="button" class="ver-senha" data-ver="loginSenha">Mostrar</button>
+            </div>
+            <div class="campo-barra"><span class="campo-barra-fill" id="bar-loginSenha"></span></div>
+            <div class="forca-texto" id="forca-loginSenha"></div>
+          </div>
+
+          <div id="loginMsg" class="msg" role="status" aria-live="polite"></div>
+
+          <button type="submit" class="btn-primario" id="btnLogin">Continuar</button>
+        </form>
+
+        <div class="rodape-card">
+          <div><button type="button" class="link" id="linkEsqueci">Esqueci minha senha</button></div>
+          <div style="margin-top:10px">Não tem conta? <button type="button" class="link" data-ir="cadastro">Criar conta</button></div>
+        </div>
+      </div>
+
+      <!-- CADASTRO -->
+      <div class="painel" id="painelCadastro" aria-label="Criar conta">
+        <h2>Crie sua conta</h2>
+        <p class="sub">Preencha os dados para começar.</p>
+
+        <form id="formCadastro" novalidate>
+          <div class="campo">
+            <label for="cadEmail">E-mail</label>
+            <div class="email-grupo">
+              <input id="cadEmail" type="text" autocomplete="username" placeholder="DIGITE seu e-mail" autocapitalize="off" spellcheck="false" inputmode="email">
+              <span class="sufixo-email">@portal.com</span>
+            </div>
+            <div class="campo-barra"><span class="campo-barra-fill" id="bar-cadEmail"></span></div>
+          </div>
+
+          <div class="campo">
+            <label for="cadTelefone">Telefone</label>
+            <input id="cadTelefone" type="tel" autocomplete="tel" placeholder="(00) 00000-0000" inputmode="tel">
+            <div class="campo-barra"><span class="campo-barra-fill" id="bar-cadTelefone"></span></div>
+          </div>
+
+          <div class="campo">
+            <label for="cadSenha">Senha</label>
+            <div class="linha-senha">
+              <input id="cadSenha" type="password" autocomplete="new-password" placeholder="Crie uma senha (até 12)" maxlength="12">
+              <button type="button" class="ver-senha" data-ver="cadSenha">Mostrar</button>
+            </div>
+            <div class="campo-barra"><span class="campo-barra-fill" id="bar-cadSenha"></span></div>
+            <div class="forca-texto" id="forca-cadSenha"></div>
+            <div class="ajuda">A barra mostra a força (fraca a forte). Você pode usar mesmo sendo fraca.</div>
+          </div>
+
+          <div class="campo">
+            <label for="cadSenha2">Confirmar senha</label>
+            <div class="linha-senha">
+              <input id="cadSenha2" type="password" autocomplete="new-password" placeholder="Repita a senha" maxlength="12">
+              <button type="button" class="ver-senha" data-ver="cadSenha2">Mostrar</button>
+            </div>
+            <div class="campo-barra"><span class="campo-barra-fill" id="bar-cadSenha2"></span></div>
+            <div class="forca-texto" id="forca-cadSenha2"></div>
+          </div>
+
+          <div id="cadMsg" class="msg" role="status" aria-live="polite"></div>
+
+          <button type="submit" class="btn-primario" id="btnCadastro">Criar conta</button>
+        </form>
+
+        <div class="rodape-card">
+          Já tem conta? <button type="button" class="link" data-ir="login">Entrar</button>
+        </div>
+      </div>
+
+      <!-- RECUPERAR SENHA -->
+      <div class="painel" id="painelRecuperar" role="tabpanel" aria-label="Recuperar senha">
+        <h2>Recuperar senha</h2>
+        <p class="sub">Confirme seu e-mail para criar uma nova senha.</p>
+
+        <div class="etapa-linha">
+          <span id="recEtapaTxt">Passo 1/2</span>
+          <span id="recEtapaNum"></span>
+        </div>
+        <div class="barras" aria-hidden="true">
+          <div class="barra ativa" id="recBar1"><span class="preench"></span></div>
+          <div class="barra" id="recBar2"><span class="preench"></span></div>
+        </div>
+
+        <button type="button" class="voltar" id="recVoltar">← Voltar ao login</button>
+
+        <form id="formRec" novalidate>
+          <div class="campo" id="grupoRecEmail">
+            <label for="recEmail">E-mail</label>
+            <div class="email-grupo">
+              <input id="recEmail" type="text" autocomplete="username" placeholder="DIGITE seu e-mail" autocapitalize="off" spellcheck="false" inputmode="email">
+              <span class="sufixo-email">@portal.com</span>
+            </div>
+            <div class="campo-barra"><span class="campo-barra-fill" id="bar-recEmail"></span></div>
+          </div>
+
+          <div id="grupoRecNova" style="display:none">
+            <div class="campo">
+              <label for="recSenha">Nova senha</label>
+              <div class="linha-senha">
+                <input id="recSenha" type="password" autocomplete="new-password" placeholder="Crie uma senha (até 12)" maxlength="12">
+                <button type="button" class="ver-senha" data-ver="recSenha">Mostrar</button>
+              </div>
+              <div class="campo-barra"><span class="campo-barra-fill" id="bar-recSenha"></span></div>
+              <div class="forca-texto" id="forca-recSenha"></div>
+            </div>
+            <div class="campo">
+              <label for="recSenha2">Confirmar nova senha</label>
+              <div class="linha-senha">
+                <input id="recSenha2" type="password" autocomplete="new-password" placeholder="Repita a nova senha" maxlength="12">
+                <button type="button" class="ver-senha" data-ver="recSenha2">Mostrar</button>
+              </div>
+              <div class="campo-barra"><span class="campo-barra-fill" id="bar-recSenha2"></span></div>
+              <div class="forca-texto" id="forca-recSenha2"></div>
+            </div>
+          </div>
+
+          <div id="recMsg" class="msg" role="status" aria-live="polite"></div>
+          <button type="submit" class="btn-primario" id="btnRec">Continuar</button>
+        </form>
+      </div>
+
+      <!-- APRESENTAÇÃO (antes de entrar) -->
+      <div class="painel" id="painelBemVindo" role="tabpanel" aria-label="Bem-vindo">
+        <div class="bemvindo-wrap">
+          <div class="bemvindo-icone" aria-hidden="true">✓</div>
+          <h2>Bem-vindo ao Portal Utilitário</h2>
+          <p class="sub">Que bom ter você por aqui! Preparamos alguns utilitários simples para facilitar o seu dia a dia.</p>
+
+          <div class="bemvindo-card">
+            <div class="linha-info">
+              <span class="num">1</span>
+              <div class="linha-texto"><span class="v">Cálculo de IMC</span><span class="d">Descubra como está o seu índice corporal de forma rápida.</span></div>
+            </div>
+            <div class="linha-info">
+              <span class="num">2</span>
+              <div class="linha-texto"><span class="v">Calculadora Básica</span><span class="d">Faça contas do dia a dia com praticidade.</span></div>
+            </div>
+            <div class="linha-info">
+              <span class="num">3</span>
+              <div class="linha-texto"><span class="v">Temperaturas</span><span class="d">Converta temperaturas entre Celsius, Fahrenheit e Kelvin.</span></div>
+            </div>
+            <div class="linha-info">
+              <span class="num">4</span>
+              <div class="linha-texto"><span class="v">Signos &amp; Horóscopo</span><span class="d">Consulte seu signo a partir da sua data de nascimento.</span></div>
+            </div>
+          </div>
+
+          <button type="button" class="btn-primario" id="btnEntrarPortal" style="margin-bottom:10px">Ok, entendi</button>
+          <button type="button" class="btn-sec" id="btnSair">Sair</button>
+        </div>
+      </div>
+    </section>
   </main>
+  <script>
+    // Portal Utilitário — front chama a API Java (dados salvos em memória no servidor Java).
+    let loginPasso = 1;
+    let recPasso = 1;
+    let recEmailAlvo = '';
+
+    const DOMINIO_EMAIL = '@portal.com';
+
+    function el(id) { return document.getElementById(id); }
+    function normalizarLocalEmail(v) {
+      let s = String(v || '').trim().toLowerCase();
+      if (s.includes('@')) s = s.split('@')[0];
+      s = s.replace(/\s+/g, '');
+      s = s.replace(/[^a-z0-9._+-]/g, '');
+      return s;
+    }
+    function montarEmail(id) {
+      const local = normalizarLocalEmail(el(id).value);
+      if (el(id).value !== local) el(id).value = local;
+      return local ? (local + DOMINIO_EMAIL) : '';
+    }
+    function emailValido(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+    function soDigitos(v) { return String(v || '').replace(/\D/g, ''); }
+    function formatarTelefone(v) {
+      const d = soDigitos(v).slice(0, 11);
+      if (d.length <= 2) return d;
+      if (d.length <= 6) return '(' + d.slice(0,2) + ') ' + d.slice(2);
+      if (d.length <= 10) return '(' + d.slice(0,2) + ') ' + d.slice(2,6) + '-' + d.slice(6);
+      return '(' + d.slice(0,2) + ') ' + d.slice(2,7) + '-' + d.slice(7);
+    }
+
+    // tema (compartilhado com o portal)
+    function aplicarTema(tema, persistir) {
+      const t = tema === 'escuro' ? 'escuro' : 'claro';
+      document.documentElement.setAttribute('data-tema', t);
+      const b = el('btnTema');
+      b.textContent = t === 'escuro' ? '☀' : '◐';
+      b.title = t === 'escuro' ? 'Tema claro' : 'Tema escuro';
+      if (persistir !== false) { try { localStorage.setItem('portal_utilitario_tema', t); } catch (e) {} }
+    }
+    (function() {
+      let salvo = null;
+      try { salvo = localStorage.getItem('portal_utilitario_tema'); } catch (e) {}
+      aplicarTema(salvo || 'claro', false);
+    })();
+    el('btnTema').addEventListener('click', function () {
+      aplicarTema(document.documentElement.getAttribute('data-tema') === 'escuro' ? 'claro' : 'escuro', true);
+    });
+
+    let painelAtual = 'painelLogin';
+    function mostrarPainel(nome) {
+      const anterior = painelAtual;
+      ['painelLogin','painelCadastro','painelRecuperar','painelBemVindo'].forEach(function(id){
+        el(id).classList.toggle('ativo', id === nome);
+      });
+
+      // continuidade lateral: Entrar <- (esq) | (dir) -> Criar conta
+      const ativo = el(nome);
+      if (ativo && (nome === 'painelLogin' || nome === 'painelCadastro') && (anterior === 'painelLogin' || anterior === 'painelCadastro') && anterior !== nome) {
+        ativo.classList.remove('slide-da-direita', 'slide-da-esquerda');
+        void ativo.offsetWidth;
+        ativo.classList.add(nome === 'painelCadastro' ? 'slide-da-direita' : 'slide-da-esquerda');
+      } else if (ativo) {
+        ativo.classList.remove('slide-da-direita', 'slide-da-esquerda');
+      }
+      painelAtual = nome;
+    }
+    function irAba(aba) {
+      if (aba === 'cadastro') { mostrarPainel('painelCadastro'); }
+      else { definirPassoLogin(1, {limpar:true, foco:false}); mostrarPainel('painelLogin'); }
+    }
+    // navegação por links (rodapé)
+    document.querySelectorAll('[data-ir]').forEach(function(b){
+      b.addEventListener('click', function(){ irAba(b.getAttribute('data-ir')); });
+    });
+
+    document.querySelectorAll('[data-ver]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        const inp = el(btn.getAttribute('data-ver'));
+        if (!inp) return;
+        const mostrar = inp.type === 'password';
+        inp.type = mostrar ? 'text' : 'password';
+        btn.textContent = mostrar ? 'Ocultar' : 'Mostrar';
+      });
+    });
+
+    function setMsg(id, texto, ok) {
+      const m = el(id);
+      m.textContent = texto || '';
+      m.className = 'msg' + (ok ? ' ok' : '');
+    }
+    function setBarras(prefixo, passo, total, txtId, numId, labels) {
+      for (let i = 1; i <= total; i++) {
+        const b = el(prefixo + 'Bar' + i);
+        if (b) b.classList.toggle('ativa', i <= passo);
+      }
+      if (txtId) el(txtId).textContent = labels[passo - 1] || '';
+      if (numId) el(numId).textContent = '';
+    }
+
+    async function api(caminho, corpo) {
+      const resp = await fetch(caminho, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(corpo || {})
+      });
+      let dados = {};
+      try { dados = await resp.json(); } catch (e) { dados = {}; }
+      return { ok: resp.ok, status: resp.status, dados: dados };
+    }
+
+    // ===== Barrinha que se mexe ao digitar (diferencial visual) =====
+    function setBarra(id, pct, classe) {
+      const b = el(id);
+      if (!b) return;
+      b.style.width = Math.max(0, Math.min(100, pct)) + '%';
+      b.className = 'campo-barra-fill' + (classe ? (' ' + classe) : '');
+    }
+    function setForca(id, texto, classe) {
+      const t = el(id);
+      if (!t) return;
+      t.textContent = texto || '';
+      t.className = 'forca-texto' + (classe ? (' ' + classe) : '');
+    }
+
+    // E-mail: barra azul cresce conforme digita (local do e-mail, domínio fixo @portal.com)
+    function atualizarBarraEmail(inputId, barId) {
+      const v = normalizarLocalEmail(el(inputId).value || '');
+      if (el(inputId).value !== v) el(inputId).value = v;
+      if (!v) { setBarra(barId, 0, ''); return; }
+      let pct = Math.min(100, (v.length / 12) * 100);
+      if (v.length >= 3) pct = Math.max(pct, 35);
+      if (emailValido(v + DOMINIO_EMAIL)) pct = Math.max(pct, 100);
+      setBarra(barId, pct, '');
+    }
+
+    // Telefone: barra azul cresce conforme dígitos (0-11)
+    function atualizarBarraTelefone(inputId, barId) {
+      const d = soDigitos(el(inputId).value || '').length;
+      const pct = Math.min(100, (d / 11) * 100);
+      setBarra(barId, pct, '');
+    }
+
+    // Senha: 1-5 vermelho (fraca), 6-8 amarelo (média), 9-12 verde (forte)
+    // Serve só para o usuário ver a força (aceita de fraca a forte).
+    function atualizarBarraSenha(inputId, barId, forcaId) {
+      const n = (el(inputId).value || '').length;
+      if (n <= 0) {
+        setBarra(barId, 0, '');
+        setForca(forcaId, '', '');
+        return;
+      }
+      const pct = Math.min(100, (n / 12) * 100);
+      let classe = 'fraca';
+      let texto = 'Senha fraca';
+      if (n >= 9) { classe = 'forte'; texto = 'Senha forte'; }
+      else if (n >= 6) { classe = 'media'; texto = 'Senha média'; }
+      else { classe = 'fraca'; texto = 'Senha fraca'; }
+      setBarra(barId, pct, classe);
+      setForca(forcaId, texto, classe);
+    }
+
+    // Confirmar senha: azul, e fica verde quando confere
+    function atualizarBarraConfirma(inputId, senhaId, barId, forcaId) {
+      const v = el(inputId).value || '';
+      const s = el(senhaId).value || '';
+      if (!v) { setBarra(barId, 0, ''); setForca(forcaId, '', ''); return; }
+      const pct = Math.min(100, (v.length / 12) * 100);
+      if (s && v === s) {
+        setBarra(barId, 100, 'forte');
+        setForca(forcaId, 'Senhas conferem', 'forte');
+      } else if (s && v.length >= s.length) {
+        setBarra(barId, pct, 'fraca');
+        setForca(forcaId, 'Senhas não conferem', 'fraca');
+      } else {
+        setBarra(barId, pct, '');
+        setForca(forcaId, '', '');
+      }
+    }
+
+    function ligarBarras() {
+      const mapEmail = [['loginEmail','bar-loginEmail'], ['cadEmail','bar-cadEmail'], ['recEmail','bar-recEmail']];
+      mapEmail.forEach(function(p){
+        const inp = el(p[0]);
+        if (inp) inp.addEventListener('input', function(){ atualizarBarraEmail(p[0], p[1]); });
+      });
+      const tel = el('cadTelefone');
+      if (tel) tel.addEventListener('input', function(){ atualizarBarraTelefone('cadTelefone','bar-cadTelefone'); });
+
+      const mapSenha = [
+        ['loginSenha','bar-loginSenha','forca-loginSenha'],
+        ['cadSenha','bar-cadSenha','forca-cadSenha'],
+        ['recSenha','bar-recSenha','forca-recSenha']
+      ];
+      mapSenha.forEach(function(p){
+        const inp = el(p[0]);
+        if (inp) inp.addEventListener('input', function(){ atualizarBarraSenha(p[0], p[1], p[2]); });
+      });
+
+      const mapConf = [
+        ['cadSenha2','cadSenha','bar-cadSenha2','forca-cadSenha2'],
+        ['recSenha2','recSenha','bar-recSenha2','forca-recSenha2']
+      ];
+      mapConf.forEach(function(p){
+        const inp = el(p[0]);
+        if (inp) inp.addEventListener('input', function(){ atualizarBarraConfirma(p[0], p[1], p[2], p[3]); });
+        const base = el(p[1]);
+        if (base) base.addEventListener('input', function(){ atualizarBarraConfirma(p[0], p[1], p[2], p[3]); });
+      });
+    }
+
+    // LOGIN (2 passos + barrinhas, igual simplicidade do ADM)
+    function definirPassoLogin(passo, opts) {
+      opts = opts || {};
+      loginPasso = passo === 2 ? 2 : 1;
+      setBarras('login', loginPasso, 2, 'loginEtapaTxt', 'loginEtapaNum', [
+        'Passo 1/2',
+        'Passo 2/2'
+      ]);
+      const email = montarEmail('loginEmail');
+      el('grupoEmailLogin').style.display = loginPasso === 1 ? '' : 'none';
+      el('grupoSenhaLogin').style.display = loginPasso === 2 ? '' : 'none';
+      el('loginVoltar').style.display = loginPasso === 2 ? '' : 'none';
+      el('loginChip').textContent = email;
+      el('loginChip').classList.toggle('visivel', loginPasso === 2 && !!email);
+      el('btnLogin').textContent = loginPasso === 2 ? 'Entrar' : 'Continuar';
+      if (opts.limpar !== false) setMsg('loginMsg', '');
+      if (opts.foco !== false) {
+        setTimeout(function(){
+          const alvo = loginPasso === 2 ? el('loginSenha') : el('loginEmail');
+          if (alvo) try { alvo.focus(); } catch(e){}
+        }, 0);
+      }
+    }
+    el('loginVoltar').addEventListener('click', function(){ definirPassoLogin(1); });
+
+    el('formLogin').addEventListener('submit', async function(ev){
+      ev.preventDefault();
+      const email = montarEmail('loginEmail');
+      const senha = el('loginSenha').value || '';
+
+      if (!email) { setMsg('loginMsg', 'Digite seu e-mail para continuar.'); el('loginEmail').focus(); return; }
+      if (!emailValido(email)) { setMsg('loginMsg', 'Confira o e-mail digitado.'); el('loginEmail').focus(); return; }
+
+      if (loginPasso === 1) { definirPassoLogin(2); return; }
+
+      if (!senha) { setMsg('loginMsg', 'Digite sua senha.'); el('loginSenha').focus(); return; }
+
+      const btn = el('btnLogin'); btn.disabled = true; btn.textContent = 'Entrando...';
+      try {
+        const r = await api('/api/auth/login', { email: normalizarLocalEmail(el('loginEmail').value), senha: senha });
+        if (!r.ok) {
+          setMsg('loginMsg', (r.dados && r.dados.erro) || 'Não foi possível entrar.');
+          if (r.dados && r.dados.semCadastro) { /* fica na tela de senha, mensagem já mostra */ }
+          if (!(r.dados && r.dados.semCadastro)) el('loginSenha').focus();
+          return;
+        }
+        localStorage.setItem('portal_usuario_email', email);
+        el('loginSenha').value = '';
+        setMsg('loginMsg', '');
+        atualizarBarraSenha('loginSenha','bar-loginSenha','forca-loginSenha');
+        entrarNoPortal();
+      } catch (e) {
+        setMsg('loginMsg', 'Não foi possível conectar ao servidor Java.');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Entrar';
+      }
+    });
+
+    // CADASTRO (e-mail, telefone, senha)
+    el('cadTelefone').addEventListener('input', function(){
+      this.value = formatarTelefone(this.value);
+      atualizarBarraTelefone('cadTelefone','bar-cadTelefone');
+    });
+
+    el('formCadastro').addEventListener('submit', async function(ev){
+      ev.preventDefault();
+      const email = montarEmail('cadEmail');
+      const telefone = (el('cadTelefone').value || '').trim();
+      const senha = el('cadSenha').value || '';
+      const senha2 = el('cadSenha2').value || '';
+      const telDigitos = soDigitos(telefone);
+
+      if (!email) { setMsg('cadMsg', 'Informe seu e-mail.'); el('cadEmail').focus(); return; }
+      if (!emailValido(email)) { setMsg('cadMsg', 'Confira o e-mail digitado.'); el('cadEmail').focus(); return; }
+      if (!telDigitos) { setMsg('cadMsg', 'Informe seu telefone.'); el('cadTelefone').focus(); return; }
+      if (telDigitos.length < 10) { setMsg('cadMsg', 'Informe um telefone válido (com DDD).'); el('cadTelefone').focus(); return; }
+      if (!senha) { setMsg('cadMsg', 'Crie uma senha.'); el('cadSenha').focus(); return; }
+      if (senha.length > 12) { setMsg('cadMsg', 'A senha deve ter no máximo 12 caracteres.'); el('cadSenha').focus(); return; }
+      if (senha !== senha2) { setMsg('cadMsg', 'A confirmação precisa ser igual à senha.'); el('cadSenha2').focus(); return; }
+
+      const btn = el('btnCadastro'); btn.disabled = true; btn.textContent = 'Criando conta...';
+      try {
+        const r = await api('/api/auth/cadastro', { email: normalizarLocalEmail(el('cadEmail').value), telefone: telefone, senha: senha, senha2: senha2 });
+        if (!r.ok) { setMsg('cadMsg', (r.dados && r.dados.erro) || 'Não foi possível criar a conta.'); return; }
+        setMsg('cadMsg', (r.dados && r.dados.mensagem) || 'Conta criada. Agora você já pode entrar.', true);
+        el('loginEmail').value = normalizarLocalEmail(el('cadEmail').value);
+        el('loginSenha').value = '';
+        atualizarBarraEmail('loginEmail','bar-loginEmail');
+        setTimeout(function(){
+          mostrarPainel('painelLogin');
+          definirPassoLogin(2);
+          setMsg('loginMsg', 'Conta criada. Digite sua senha para entrar.', true);
+        }, 700);
+      } catch (e) {
+        setMsg('cadMsg', 'Não foi possível conectar ao servidor Java.');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Criar conta';
+      }
+    });
+
+    // RECUPERAR SENHA (2 passos + barrinhas)
+    function definirPassoRec(passo, opts) {
+      opts = opts || {};
+      recPasso = passo === 2 ? 2 : 1;
+      setBarras('rec', recPasso, 2, 'recEtapaTxt', 'recEtapaNum', [
+        'Passo 1/2',
+        'Passo 2/2'
+      ]);
+      el('grupoRecEmail').style.display = recPasso === 1 ? '' : 'none';
+      el('grupoRecNova').style.display = recPasso === 2 ? '' : 'none';
+      el('btnRec').textContent = recPasso === 2 ? 'Salvar nova senha' : 'Continuar';
+      if (opts.limpar !== false) setMsg('recMsg', '');
+      if (opts.foco !== false) {
+        setTimeout(function(){
+          const alvo = recPasso === 2 ? el('recSenha') : el('recEmail');
+          if (alvo) try { alvo.focus(); } catch(e){}
+        }, 0);
+      }
+    }
+    function abrirRecuperar() {
+      el('recEmail').value = normalizarLocalEmail(el('loginEmail').value);
+      el('recSenha').value = ''; el('recSenha2').value = '';
+      recEmailAlvo = '';
+      definirPassoRec(1, {limpar:true, foco:false});
+      mostrarPainel('painelRecuperar');
+      atualizarBarraEmail('recEmail','bar-recEmail');
+      atualizarBarraSenha('recSenha','bar-recSenha','forca-recSenha');
+      atualizarBarraConfirma('recSenha2','recSenha','bar-recSenha2','forca-recSenha2');
+      setTimeout(function(){ try{ el('recEmail').focus(); }catch(e){} }, 0);
+    }
+    el('linkEsqueci').addEventListener('click', abrirRecuperar);
+    el('recVoltar').addEventListener('click', function(){
+      mostrarPainel('painelLogin');
+      definirPassoLogin(1, {limpar:false, foco:false});
+    });
+
+    el('formRec').addEventListener('submit', async function(ev){
+      ev.preventDefault();
+      if (recPasso === 1) {
+        const email = montarEmail('recEmail');
+        if (!email) { setMsg('recMsg', 'Informe o e-mail da sua conta.'); el('recEmail').focus(); return; }
+        if (!emailValido(email)) { setMsg('recMsg', 'Confira o e-mail digitado.'); el('recEmail').focus(); return; }
+        const btn = el('btnRec'); btn.disabled = true; btn.textContent = 'Confirmando...';
+        try {
+          const r = await api('/api/auth/recuperar/confirmar', { email: normalizarLocalEmail(el('recEmail').value) });
+          if (!r.ok) { setMsg('recMsg', (r.dados && r.dados.erro) || 'Não foi possível confirmar.'); return; }
+          recEmailAlvo = normalizarLocalEmail(el('recEmail').value);
+          definirPassoRec(2);
+          setMsg('recMsg', 'E-mail confirmado. Defina sua nova senha.', true);
+        } catch (e) {
+          setMsg('recMsg', 'Não foi possível conectar ao servidor Java.');
+        } finally {
+          btn.disabled = false; btn.textContent = recPasso === 2 ? 'Salvar nova senha' : 'Continuar';
+        }
+        return;
+      }
+      const senha = el('recSenha').value || '';
+      const senha2 = el('recSenha2').value || '';
+      if (!senha) { setMsg('recMsg', 'Digite a nova senha.'); el('recSenha').focus(); return; }
+      if (senha.length > 12) { setMsg('recMsg', 'A senha deve ter no máximo 12 caracteres.'); el('recSenha').focus(); return; }
+      if (senha !== senha2) { setMsg('recMsg', 'A confirmação precisa ser igual à nova senha.'); el('recSenha2').focus(); return; }
+      const btn = el('btnRec'); btn.disabled = true; btn.textContent = 'Salvando...';
+      try {
+        const r = await api('/api/auth/recuperar/salvar', { email: recEmailAlvo, senha: senha, senha2: senha2 });
+        if (!r.ok) { setMsg('recMsg', (r.dados && r.dados.erro) || 'Não foi possível salvar.'); return; }
+        el('loginEmail').value = recEmailAlvo;
+        el('loginSenha').value = '';
+        atualizarBarraEmail('loginEmail','bar-loginEmail');
+        mostrarPainel('painelLogin');
+        definirPassoLogin(2);
+        setMsg('loginMsg', 'Senha alterada. Digite sua nova senha para entrar.', true);
+      } catch (e) {
+        setMsg('recMsg', 'Não foi possível conectar ao servidor Java.');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Salvar nova senha';
+      }
+    });
+
+    // Transição limpa: esmaecer (fade) ao entrar
+    function entrarNoPortal() {
+      const saida = el('painelLogin');
+      const btn = el('btnLogin');
+      if (btn) { btn.disabled = true; btn.textContent = 'Entrando...'; }
+
+      if (saida) { saida.classList.remove('fade-saindo'); void saida.offsetWidth; saida.classList.add('fade-saindo'); }
+
+      setTimeout(function() {
+        if (saida) saida.classList.remove('fade-saindo');
+        mostrarPainel('painelBemVindo');
+        const destino = el('painelBemVindo');
+        if (destino) { destino.classList.remove('fade-entrando'); void destino.offsetWidth; destino.classList.add('fade-entrando'); }
+        if (btn) { btn.disabled = false; btn.textContent = 'Entrar'; }
+      }, 250);
+    }
+
+    // SAIR
+    el('btnSair').addEventListener('click', function(){
+      el('loginSenha').value = '';
+      atualizarBarraSenha('loginSenha','bar-loginSenha','forca-loginSenha');
+      mostrarPainel('painelLogin');
+      definirPassoLogin(1);
+      setMsg('loginMsg', 'Você saiu da conta.', true);
+    });
+
+    // Entrar no portal (após login) -> abre utilitários
+    el('btnEntrarPortal').addEventListener('click', function(){
+      window.location.href = 'portal.html';
+    });
+
+    ligarBarras();
+    definirPassoLogin(1, { foco: false });
+  </script>
 </body>
 </html>
