@@ -8,11 +8,15 @@ import java.util.Locale;
 @Service
 public class ImcService {
     public ResultadoResponse calcular(double peso, double altura) {
-        if (peso <= 0 || altura <= 0) {
-            return new ResultadoResponse(false, "Dados Inválidos", "-", "Peso e altura devem ser maiores que zero.", "danger");
+        if (!Double.isFinite(peso) || !Double.isFinite(altura) || peso <= 0 || altura <= 0) {
+            return new ResultadoResponse(false, "Dados Inválidos", "-", "Peso e altura devem ser números finitos maiores que zero.", "danger");
         }
 
         double imc = peso / (altura * altura);
+        if (!Double.isFinite(imc)) {
+            return new ResultadoResponse(false, "Dados Inválidos", "-", "Não foi possível calcular o IMC com esses valores.", "danger");
+        }
+
         String classificacao;
         String cor;
 

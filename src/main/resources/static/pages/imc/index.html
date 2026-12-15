@@ -11,8 +11,23 @@
   <main class="container">
     <a href="/">← Voltar ao portal</a>
     <h1>IMC</h1>
-    <!-- GRUPO: construir formulário e área de resultado. -->
-    <!-- INTEGRAÇÃO: a equipe de integração conectará o formulário ao endpoint REST. -->
+    <!-- O formulário envia os valores ao endpoint e apresenta o resultado retornado pelo serviço. -->
+    <form id="imc-form" class="tool-form">
+      <label for="peso">Peso (kg)</label>
+      <input id="peso" name="peso" type="number" min="0.01" step="any" required>
+
+      <label for="altura">Altura (m)</label>
+      <input id="altura" name="altura" type="number" min="0.01" step="any" required>
+
+      <button type="submit">Calcular IMC</button>
+    </form>
+
+    <section id="imc-resultado" class="result-card" aria-live="polite" hidden>
+      <span id="imc-badge" class="result-badge"></span>
+      <h2 id="imc-titulo"></h2>
+      <p id="imc-valor" class="result-value"></p>
+      <p id="imc-detalhes"></p>
+    </section>
   </main>
   <script src="/js/imc.js" defer></script>
 </body>

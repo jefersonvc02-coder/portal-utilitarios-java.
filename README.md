@@ -15,11 +15,15 @@ A equipe de integração será responsável por:
 - páginas e JavaScript em `src/main/resources/static/`;
 - comunicação Fetch API e validação de respostas/erros.
 
+As telas de Calculadora e IMC enviam JSON pelos endpoints `POST /api/calculadora/operar`
+e `POST /api/imc/calcular`. Ambos retornam o contrato `ResultadoResponse`.
+Os módulos de Temperaturas e Signos continuam como pontos de partida.
+
 ## Importar no Eclipse
 File > Import > Maven > Existing Maven Projects > selecionar esta pasta > Finish.
 Java 21 necessário. Executar `PortalUtilitariosApplication` como Spring Boot App.
 URL local: http://localhost:8080
 
-**Atenção:** as telas são pontos de partida, não estão funcionais ainda. Os controllers também são marcadores de integração. O projeto compila, mas as rotinas só funcionarão após a implementação dos grupos e da equipe de integração.
+**Atenção:** as telas de Temperaturas e Signos são pontos de partida. Os controllers e serviços desses módulos ainda precisam ser integrados.
 
 Consulte `documentacao/` para os dois guias de trabalho.

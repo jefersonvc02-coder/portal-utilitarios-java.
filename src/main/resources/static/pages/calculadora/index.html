@@ -11,8 +11,31 @@
   <main class="container">
     <a href="/">← Voltar ao portal</a>
     <h1>Calculadora</h1>
-    <!-- GRUPO: construir formulário e área de resultado. -->
-    <!-- INTEGRAÇÃO: a equipe de integração conectará o formulário ao endpoint REST. -->
+    <!-- O formulário envia os valores ao endpoint e apresenta o resultado retornado pelo serviço. -->
+    <form id="calculadora-form" class="tool-form">
+      <label for="numero1">Primeiro número</label>
+      <input id="numero1" name="numero1" type="number" step="any" required>
+
+      <label for="numero2">Segundo número</label>
+      <input id="numero2" name="numero2" type="number" step="any" required>
+
+      <label for="operacao">Operação</label>
+      <select id="operacao" name="operacao" required>
+        <option value="somar">Somar (+)</option>
+        <option value="subtrair">Subtrair (−)</option>
+        <option value="multiplicar">Multiplicar (×)</option>
+        <option value="dividir">Dividir (÷)</option>
+      </select>
+
+      <button type="submit">Calcular</button>
+    </form>
+
+    <section id="calculadora-resultado" class="result-card" aria-live="polite" hidden>
+      <span id="calculadora-badge" class="result-badge"></span>
+      <h2 id="calculadora-titulo"></h2>
+      <p id="calculadora-valor" class="result-value"></p>
+      <p id="calculadora-detalhes"></p>
+    </section>
   </main>
   <script src="/js/calculadora.js" defer></script>
 </body>
