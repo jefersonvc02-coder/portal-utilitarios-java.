@@ -1,4 +1,4 @@
-# Documentário do Projeto — Portal Utilitário (o que eu fiz)
+# Documentário do Projeto — Portal Utilitário 
 
 ## 1. Contexto
 Projeto em equipe (Java + Spring Boot + HTML/CSS/JS). Minha parte foi criar e integrar a entrada do sistema (login/cadastro) e a interface do portal, conectando com o que o grupo já tinha.
