@@ -11,8 +11,20 @@
   <main class="container">
     <a href="/">← Voltar ao portal</a>
     <h1>Signos</h1>
-    <!-- GRUPO: construir formulário e área de resultado. -->
-    <!-- INTEGRAÇÃO: a equipe de integração conectará o formulário ao endpoint REST. -->
+    <!-- A data de nascimento segue ao serviço e o perfil retornado é exibido abaixo. -->
+    <form id="signos-form" class="tool-form">
+      <label for="signos-nascimento">Data de nascimento</label>
+      <input id="signos-nascimento" name="nascimento" type="date" required>
+
+      <button type="submit">Consultar signo</button>
+    </form>
+
+    <section id="signos-resultado" class="result-card" aria-live="polite" hidden>
+      <span id="signos-badge" class="result-badge"></span>
+      <h2 id="signos-titulo"></h2>
+      <p id="signos-valor-resultado" class="result-value"></p>
+      <p id="signos-detalhes"></p>
+    </section>
   </main>
   <script src="/js/signos.js" defer></script>
 </body>

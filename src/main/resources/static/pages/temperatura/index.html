@@ -11,8 +11,34 @@
   <main class="container">
     <a href="/">← Voltar ao portal</a>
     <h1>Temperaturas</h1>
-    <!-- GRUPO: construir formulário e área de resultado. -->
-    <!-- INTEGRAÇÃO: a equipe de integração conectará o formulário ao endpoint REST. -->
+    <!-- O formulário envia a escala e o valor; o resultado do serviço aparece abaixo. -->
+    <form id="temperatura-form" class="tool-form">
+      <label for="temperatura-valor">Temperatura</label>
+      <input id="temperatura-valor" name="valor" type="number" step="any" required>
+
+      <label for="temperatura-origem">De</label>
+      <select id="temperatura-origem" name="origem" required>
+        <option value="C">Celsius (°C)</option>
+        <option value="F">Fahrenheit (°F)</option>
+        <option value="K">Kelvin (K)</option>
+      </select>
+
+      <label for="temperatura-destino">Para</label>
+      <select id="temperatura-destino" name="destino" required>
+        <option value="F">Fahrenheit (°F)</option>
+        <option value="C">Celsius (°C)</option>
+        <option value="K">Kelvin (K)</option>
+      </select>
+
+      <button type="submit">Converter</button>
+    </form>
+
+    <section id="temperatura-resultado" class="result-card" aria-live="polite" hidden>
+      <span id="temperatura-badge" class="result-badge"></span>
+      <h2 id="temperatura-titulo"></h2>
+      <p id="temperatura-valor-resultado" class="result-value"></p>
+      <p id="temperatura-detalhes"></p>
+    </section>
   </main>
   <script src="/js/temperatura.js" defer></script>
 </body>

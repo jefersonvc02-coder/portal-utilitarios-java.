@@ -16,14 +16,15 @@ A equipe de integração será responsável por:
 - comunicação Fetch API e validação de respostas/erros.
 
 As telas de Calculadora e IMC enviam JSON pelos endpoints `POST /api/calculadora/operar`
-e `POST /api/imc/calcular`. Ambos retornam o contrato `ResultadoResponse`.
-Os módulos de Temperaturas e Signos continuam como pontos de partida.
+e `POST /api/imc/calcular`. Temperatura e Signos usam `POST /api/temperatura/converter`
+e `POST /api/signos/consultar`. Esses endpoints retornam o contrato `ResultadoResponse`;
+os endpoints GET existentes em `/api/temperatura` e `/api/signos` são mantidos.
 
 ## Importar no Eclipse
 File > Import > Maven > Existing Maven Projects > selecionar esta pasta > Finish.
 Java 21 necessário. Executar `PortalUtilitariosApplication` como Spring Boot App.
 URL local: http://localhost:8080
 
-**Atenção:** as telas de Temperaturas e Signos são pontos de partida. Os controllers e serviços desses módulos ainda precisam ser integrados.
+**Atenção:** o horóscopo chinês usa o ano civil como aproximação e não considera a data do Ano-Novo lunar.
 
 Consulte `documentacao/` para os dois guias de trabalho.
