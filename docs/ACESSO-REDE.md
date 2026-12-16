@@ -24,8 +24,8 @@ mvn spring-boot:run
 Aguarde: `Started PortalUtilitariosApplication`
 
 ## 4. Acessar
-- Na máquina servidor: `http://localhost:8080`
-- Nas outras máquinas (mesma rede): `http://IP-DA-MAQUINA:8080`
+- Na máquina que está rodando o projeto (servidor): `http://localhost:8080`
+- Nas outras máquinas (mesma rede): `http://IP-DA-MAQUINA:8080` (ex.: `http://192.168.x.x:8080`)
 
 ## 5. Observações
 - Todas as máquinas na mesma rede/Wi‑Fi.
