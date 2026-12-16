@@ -5,7 +5,10 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
 import br.edu.senac.portalutilitarios.dto.ResultadoResponse;
-import br.edu.senac.portalutilitarios.service.*;
+import br.edu.senac.portalutilitarios.service.imc.ImcService;
+import br.edu.senac.portalutilitarios.service.calculadora.CalculadoraService;
+import br.edu.senac.portalutilitarios.service.temperatura.TemperaturaService;
+import br.edu.senac.portalutilitarios.service.signos.SignosService;
 
 @RestController
 @RequestMapping("/api")

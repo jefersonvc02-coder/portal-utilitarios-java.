@@ -1,4 +1,4 @@
-package br.edu.senac.portalutilitarios.service;
+package br.edu.senac.portalutilitarios.service.signos;
 
 import java.time.LocalDate;
 import org.springframework.stereotype.Service;

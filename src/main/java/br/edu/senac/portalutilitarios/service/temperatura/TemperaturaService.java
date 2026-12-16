@@ -1,4 +1,4 @@
-package br.edu.senac.portalutilitarios.service;
+package br.edu.senac.portalutilitarios.service.temperatura;
 
 import org.springframework.stereotype.Service;
 import br.edu.senac.portalutilitarios.dto.ResultadoResponse;
@@ -30,4 +30,3 @@ public class TemperaturaService {
  }
 }
 
-}
